@@ -22,7 +22,9 @@ export function parseCsv(text: string): string[][] {
       }
       continue;
     }
-    if (ch === '"') {
+    // Una comilla solo abre un campo entrecomillado al principio de la celda: a mitad de texto
+    // (12" de pantalla) es literal; si no, se comería el resto del archivo.
+    if (ch === '"' && cell === "") {
       inQuotes = true;
     } else if (ch === ",") {
       row.push(cell);
@@ -37,6 +39,7 @@ export function parseCsv(text: string): string[][] {
       cell += ch;
     }
   }
+  if (inQuotes) throw new Error("CSV: hay una comilla sin cerrar");
   if (cell !== "" || row.length > 0) {
     row.push(cell);
     rows.push(row);

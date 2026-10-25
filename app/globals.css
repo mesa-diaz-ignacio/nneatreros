@@ -28,13 +28,21 @@
   --color-tinta-suave: var(--tinta-suave);
   --color-cafe-hondo: var(--cafe-hondo);
   --font-serif: var(--font-fraunces), "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-familjen), system-ui, sans-serif;
+  --font-cond: var(--font-condensada), "Arial Narrow", sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
+  /* Sin rebote elástico al llegar arriba o al final (iOS, trackpad de macOS). */
+  overscroll-behavior-y: none;
+}
+
+/* Con Lenis activo el suavizado lo hace él; el nativo se pelearía con su animación. */
+html.lenis {
+  scroll-behavior: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,6 +56,8 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
   }
   /* biome-ignore-end lint/complexity/noImportantStyles: fin */
 }
@@ -57,6 +67,7 @@ body {
   color: var(--tinta);
   font-family: var(--font-sans);
   overflow-x: clip;
+  overscroll-behavior-y: none;
   /* Datos de la planilla: una URL o palabra eterna se corta en vez de romper el layout. */
   overflow-wrap: anywhere;
 }
@@ -107,6 +118,151 @@ body {
   line-height: 0.95;
 }
 
+/* Tipografía de afiche: condensada, en mayúsculas y apretada. */
+.afiche {
+  font-family: var(--font-cond);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.84;
+  font-kerning: normal;
+}
+
+/*
+  Entrada de teatro: esquinas cóncavas, dos muescas a la altura del talón (--talon) y entre ellas
+  una fila de agujeros de troquel que dejan ver lo que hay detrás.
+  Capas de la máscara, de abajo hacia arriba: todo el papel menos una franja en el talón,
+  los agujeros que rellenan esa franja (y la pisan 1px de cada lado para no dejar costura), y las esquinas y muescas recortando el resultado.
+  La máscara va en un hijo (.entrada-fondo) para no recortar el anillo de foco del link.
+*/
+.entrada {
+  --corte: 9px;
+  --margen: 5px;
+  /* Se pinta derecha en su propia capa y se gira entera: si no, al inclinarse en el hover
+     cada capa de la máscara se suaviza por separado y quedan hilos en las uniones. */
+  will-change: transform;
+}
+.entrada-fondo {
+  --agujero: 1.4px;
+  --paso: 6px;
+  mask:
+    radial-gradient(circle var(--corte) at 0 0, #0000 97%, #000),
+    radial-gradient(circle var(--corte) at 100% 0, #0000 97%, #000),
+    radial-gradient(circle var(--corte) at 0 100%, #0000 97%, #000),
+    radial-gradient(circle var(--corte) at 100% 100%, #0000 97%, #000),
+    radial-gradient(circle var(--corte) at var(--talon) 0, #0000 97%, #000),
+    radial-gradient(circle var(--corte) at var(--talon) 100%, #0000 97%, #000),
+    radial-gradient(circle var(--agujero), #0000 92%, #000)
+    calc(var(--talon) - 3px) 50% / 6px var(--paso) repeat-y,
+    linear-gradient(
+      to right,
+      #000 calc(var(--talon) - 2px),
+      #0000 0 calc(var(--talon) + 2px),
+      #000 0
+    );
+  mask-composite:
+    intersect, intersect, intersect, intersect, intersect, intersect, add, add;
+}
+/*
+  Filete impreso del cuerpo: un marco fino que dobla en arco alrededor de cada corte,
+  concéntrico con la esquina o la muesca. Los arcos son anillos de fondo y la máscara
+  borra el tramo recto del borde que queda dentro de cada uno.
+*/
+.entrada-filete {
+  --linea: color-mix(in srgb, currentColor 32%, transparent);
+  --r: calc(var(--corte) + var(--margen));
+  --m: calc(-1 * var(--margen));
+  --fin: calc(100% + var(--margen));
+  inset: var(--margen);
+  border: 1px solid var(--linea);
+  background:
+    radial-gradient(
+      circle at var(--m) var(--m),
+      #0000 calc(var(--r) - 1px),
+      var(--linea) 0 var(--r),
+      #0000 0
+    ),
+    radial-gradient(
+      circle at var(--fin) var(--m),
+      #0000 calc(var(--r) - 1px),
+      var(--linea) 0 var(--r),
+      #0000 0
+    ),
+    radial-gradient(
+      circle at var(--m) var(--fin),
+      #0000 calc(var(--r) - 1px),
+      var(--linea) 0 var(--r),
+      #0000 0
+    ),
+    radial-gradient(
+      circle at var(--fin) var(--fin),
+      #0000 calc(var(--r) - 1px),
+      var(--linea) 0 var(--r),
+      #0000 0
+    );
+  mask:
+    radial-gradient(
+      circle calc(var(--r) - 1px) at var(--m) var(--m),
+      #0000 97%,
+      #000
+    ),
+    radial-gradient(
+      circle calc(var(--r) - 1px) at var(--fin) var(--m),
+      #0000 97%,
+      #000
+    ),
+    radial-gradient(
+      circle calc(var(--r) - 1px) at var(--m) var(--fin),
+      #0000 97%,
+      #000
+    ),
+    radial-gradient(
+      circle calc(var(--r) - 1px) at var(--fin) var(--fin),
+      #0000 97%,
+      #000
+    );
+  mask-composite: intersect, intersect, intersect, add;
+}
+/* Grano de papel encima del color, para que no se vea como un rectángulo plano. */
+.entrada-fondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .26 0 0 0 0 .16 0 0 0 0 .09 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hero: el marco del video se abre como un telón y el titular sube línea por línea.
+   Solo con JS (si no, todo se ve de entrada); "reducir movimiento" lo deja instantáneo. */
+@keyframes telon {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes subir {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+.js .telon {
+  animation: telon 1.4s cubic-bezier(0.7, 0, 0.15, 1) 0.25s both;
+}
+.js .linea > span {
+  display: block;
+  animation: subir 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 0.1s);
+}
+.linea {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+}
+
 /* Aparición al hacer scroll (la activa components/reveal.tsx). Sin JS el contenido se ve igual. */
 .js [data-reveal] {
   opacity: 0;
@@ -129,6 +285,7 @@ body {
   to {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 @media print {
@@ -136,6 +293,87 @@ body {
     opacity: 1;
     transform: none;
   }
+}
+
+/*
+  Álbum de Historia (components/album.tsx). Las polaroids suben desde abajo una tras otra (--d)
+  girando hasta su inclinación (--giro); después el titular se escribe letra por letra (--n) y
+  aparece el resto del texto (.entra). La inclinación va en `rotate` y la entrada en `transform`
+  para que no se pisen, y el parallax usa `translate` en el <li>.
+*/
+.polaroid {
+  rotate: var(--giro-sm);
+  transition:
+    rotate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (min-width: 1024px) {
+  .polaroid {
+    rotate: var(--giro);
+  }
+}
+/* Solo con puntero real: en touch el hover queda pegado después del toque. */
+@media (hover: hover) {
+  .group:hover > .polaroid {
+    rotate: 0deg;
+    scale: 1.04;
+  }
+}
+.js [data-album] .polaroid {
+  opacity: 0;
+  transform: translateY(var(--desde)) rotate(14deg);
+  transition:
+    opacity 0.35s ease-out var(--d),
+    transform 1.15s cubic-bezier(0.16, 1, 0.3, 1) var(--d),
+    rotate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js [data-album] .letra {
+  opacity: 0;
+  transform: translateY(0.12em);
+  filter: blur(6px);
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.45s ease-out,
+    filter 0.45s ease-out;
+  transition-delay: calc(700ms + var(--n) * 28ms);
+}
+.js [data-album] .entra {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-album][data-visto] :is(.polaroid, .letra, .entra) {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+/* Misma red de seguridad que [data-reveal]: sin JS montado, todo aparece a los 2,5 s. */
+.js:not(.reveal-ready) [data-album] :is(.polaroid, .letra, .entra) {
+  animation: reveal-fallback 0s 2.5s forwards;
+}
+@media print {
+  .js [data-album] :is(.polaroid, .letra, .entra) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Fotos con las esquinas cóncavas de la entrada (.entrada-fondo), sin el talón. --corte ajusta el radio. */
+.muescas {
+  --corte: 14px;
+  /* Una sola capa: un círculo calado corrido -corte en cada eje, que al repetirse cae en las cuatro esquinas.
+     Con cuatro capas en intersect, en GPU (y más con la foto girada) cada una se suaviza por separado y queda un hilo en el borde. */
+  mask: radial-gradient(
+      circle var(--corte) at var(--corte) var(--corte),
+      #0000 97%,
+      #000
+    )
+    calc(-1 * var(--corte)) calc(-1 * var(--corte));
 }
 
 /* Imagen externa rota (ver components/remote-image.tsx): se oculta el marco entero. */
@@ -148,6 +386,59 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 
+/*
+  Menú mobile (components/header.tsx): baja como un telón y el fondo se oscurece; los ítems suben
+  como las líneas del titular del hero (.linea, --i). Al cerrar, header.tsx marca data-cerrando,
+  el telón sube y recién al terminar cierra el <dialog>. "Reducir movimiento" lo deja instantáneo.
+*/
+/* El 0% va con unidad: WebKit no interpola clip-path entre 0 y 100%. */
+@keyframes menu-baja {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+/* Al cerrar va con otros nombres: cambiar solo la dirección no reinicia una animación ya terminada. */
+@keyframes menu-sube {
+  from {
+    clip-path: inset(0 0 0% 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes menu-fondo {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-fondo-sale {
+  to {
+    opacity: 0;
+  }
+}
+.menu[open] {
+  animation: menu-baja 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.menu[open]::backdrop {
+  animation: menu-fondo 0.5s ease both;
+}
+.menu[data-cerrando] {
+  animation: menu-sube 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.menu[data-cerrando]::backdrop {
+  animation: menu-fondo-sale 0.45s ease both;
+}
+/* El foco inicial cae en el panel (no en la X) y no lleva anillo; tabulando, la X sí lo muestra. */
+.menu:focus-visible {
+  outline: none;
+}
+.menu .linea > span {
+  animation-delay: calc(var(--i, 0) * 70ms + 0.15s);
+}
+
 details > summary {
   list-style: none;
 }
@@ -155,9 +446,151 @@ details > summary::-webkit-details-marker {
   display: none;
 }
 
+/* Acordeón del FAQ: el contenido se despliega en vez de aparecer de golpe.
+   La altura anima donde hay interpolate-size (Chromium); en el resto queda el fundido del texto. */
+@media (prefers-reduced-motion: no-preference) {
+  .acordeon {
+    interpolate-size: allow-keywords;
+  }
+  .acordeon::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 0.45s allow-discrete;
+  }
+  .acordeon[open]::details-content {
+    height: auto;
+  }
+  .acordeon > :not(summary) {
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      opacity 0.35s ease,
+      translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .acordeon[open] > :not(summary) {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0.1s;
+  }
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/*
+  Horarios (components/horarios.tsx): las filas del día entran escalonadas (--i) cada vez que
+  cambia el día o el filtro, y el subrayado del día activo se desliza de una pestaña a la otra.
+*/
+@keyframes fila-entra {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fila-entra {
+    animation: fila-entra 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .subrayado {
+    transition:
+      translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/*
+  Dirección (components/direccion.tsx): al pasar por la ficha de un director (o tabular a su
+  Instagram), un cañón de luz lo marca en la foto de los dos y la cámara se acerca hacia él.
+  Cada ficha lleva data-luz-de=i y cada luz data-luz=i; --x0, --x1… son las posiciones.
+*/
+.escena-foto {
+  transition:
+    scale 1.1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform-origin 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 24% 68% at var(--x) 56%,
+    #0000 45%,
+    color-mix(in oklab, var(--cafe-hondo) 80%, #0000)
+  );
+  transition: opacity 0.6s ease;
+}
+.luz-nombre {
+  position: absolute;
+  left: var(--x);
+  bottom: 1.5rem;
+  translate: -50% 0.75rem;
+  color: var(--papel);
+  transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Con teclado (foco) siempre; con el puntero solo donde hay hover real, para que en touch no quede pegado. */
+.direccion:has([data-luz-de="0"]:focus-within) .luz[data-luz="0"],
+.direccion:has([data-luz-de="1"]:focus-within) .luz[data-luz="1"],
+.direccion:has([data-luz-de="2"]:focus-within) .luz[data-luz="2"] {
+  opacity: 1;
+  & .luz-nombre {
+    translate: -50% 0;
+  }
+}
+.direccion:has([data-luz-de="0"]:focus-within) .escena-foto {
+  scale: 1.06;
+  transform-origin: var(--x0) 50%;
+}
+.direccion:has([data-luz-de="1"]:focus-within) .escena-foto {
+  scale: 1.06;
+  transform-origin: var(--x1) 50%;
+}
+.direccion:has([data-luz-de="2"]:focus-within) .escena-foto {
+  scale: 1.06;
+  transform-origin: var(--x2) 50%;
+}
+@media (hover: hover) {
+  .direccion:has([data-luz-de="0"]:hover) .luz[data-luz="0"],
+  .direccion:has([data-luz-de="1"]:hover) .luz[data-luz="1"],
+  .direccion:has([data-luz-de="2"]:hover) .luz[data-luz="2"] {
+    opacity: 1;
+    & .luz-nombre {
+      translate: -50% 0;
+    }
+  }
+  .direccion:has([data-luz-de="0"]:hover) .escena-foto {
+    scale: 1.06;
+    transform-origin: var(--x0) 50%;
+  }
+  .direccion:has([data-luz-de="1"]:hover) .escena-foto {
+    scale: 1.06;
+    transform-origin: var(--x1) 50%;
+  }
+  .direccion:has([data-luz-de="2"]:hover) .escena-foto {
+    scale: 1.06;
+    transform-origin: var(--x2) 50%;
+  }
+}
+/* En touch (iPad) no hay hover que les devuelva el color: las miniaturas van a color de entrada.
+   Tocar una ficha la enfoca (tabIndex) y :focus-within enciende su luz. */
+@media (hover: none) {
+  .direccion .ficha img {
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .escena-foto,
+  .luz-nombre {
+    transition: none;
+  }
+  .direccion .escena-foto {
+    scale: none !important;
+  }
 }

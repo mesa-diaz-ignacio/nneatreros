@@ -116,23 +116,40 @@ export function parseBool(
   return fallback;
 }
 
+/** "Miércoles", "mié", "MAR", "sábados" -> día. La palabra tiene que ser un prefijo de un día. */
 export function parseDia(value: string): Dia | null {
   const v = plain(value);
-  if (v.length < 2) return null;
   // con 2 letras ya se distinguen "ma"(rtes) y "mi"(ércoles)
-  return (
-    DIAS.find((d) => d.startsWith(v.slice(0, Math.min(v.length, 3)))) ?? null
-  );
+  if (v.length < 2) return null;
+  return DIAS.find((d) => d.startsWith(v) || `${d}s` === v) ?? null;
 }
 
-/** "Martes y jueves", "lun/mié", "lunes, miércoles" -> varios días. Vacío si alguno no se entiende. */
+// "Lunes a viernes", "Mar-Jue", "lunes – miércoles", "de lunes al jueves"
+const RANGO = /^(?:de\s+)?(.+?)\s*(?:\s(?:a|al|hasta)\s|[-–—])\s*(.+)$/i;
+
+/** Días de un rango en el orden de DIAS; si da la vuelta (viernes a lunes) sigue por el domingo. */
+function rangoDias(desde: Dia, hasta: Dia): Dia[] {
+  const out: Dia[] = [];
+  for (let i = DIAS.indexOf(desde); ; i = (i + 1) % DIAS.length) {
+    out.push(DIAS[i]);
+    if (DIAS[i] === hasta) return out;
+  }
+}
+
+/** "Martes y jueves", "lun/mié", "lunes a viernes" -> varios días. Vacío si alguno no se entiende. */
 export function parseDias(value: string): Dia[] {
   const parts = value
     .split(/\s*(?:,|\/|;|\+|&|\by\b|\be\b)\s*/i)
     .filter((p) => p.trim() !== "");
-  const dias = parts.map(parseDia);
-  if (dias.length === 0 || dias.some((d) => d === null)) return [];
-  return [...new Set(dias as Dia[])];
+  const dias: Dia[] = [];
+  for (const part of parts) {
+    const rango = part.trim().match(RANGO);
+    const desde = parseDia(rango ? rango[1] : part);
+    const hasta = rango ? parseDia(rango[2]) : desde;
+    if (!desde || !hasta) return [];
+    dias.push(...rangoDias(desde, hasta));
+  }
+  return [...new Set(dias)];
 }
 
 /** "18", "18:00", "18.30", "1830", "18 hs", "18:00:00", "6:30 pm" -> "HH:MM" */
@@ -207,7 +224,9 @@ function canonicalCategoria(value: string): Categoria {
 export function safeImage(value: string): string | null {
   const v = value.trim();
   if (!v) return null;
-  if (v.startsWith("/") && !v.startsWith("//")) return v;
+  // next/image rechaza rutas locales con query o hash (localPatterns sin search): se quitan
+  if (v.startsWith("/") && !v.startsWith("//"))
+    return v.replace(/[?#].*$/, "") || null;
   // "foto.jpg" o "img/x.jpg" no son URLs: sin esto terminarían como https://foto.jpg/
   if (!/^(https?:)?\/\/|^www\.|^drive\.google\.com/i.test(v)) return null;
   const url = safeUrl(v.startsWith("//") ? `https:${v}` : v);
@@ -224,7 +243,10 @@ export function safeUrl(value: string): string | null {
   const v = value.trim();
   if (!v) return null;
   try {
-    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
+    // "www.x.com:443/a" no tiene esquema: solo cuentan "algo://" y mailto:/tel: (que después se rechazan)
+    const conEsquema =
+      /^[a-z][a-z0-9+.-]*:\/\/|^(mailto|tel|javascript|data):/i.test(v);
+    const u = new URL(conEsquema ? v : `https://${v}`);
     if (u.protocol !== "https:" && u.protocol !== "http:") return null;
     return u.hostname.includes(".") ? u.toString() : null;
   } catch {
@@ -305,14 +327,24 @@ export function sortClases(clases: Clase[]): Clase[] {
   );
 }
 
+/** parseFecha que avisa en el log si la celda tiene algo pero no se entiende (el evento quedaría sin fecha). */
+function fechaConAviso(value: string, titulo: string): string | null {
+  const fecha = parseFecha(value);
+  if (fecha === null && value.trim() !== "")
+    console.warn(
+      `Evento "${titulo}": fecha "${value}" no se entiende (usar dd/mm/aaaa)`,
+    );
+  return fecha;
+}
+
 export function parseEventos(csv: string): Evento[] {
   const out: Evento[] = [];
   for (const r of csvToRecords(csv)) {
     if (!parseBool(r.activo, true)) continue;
     const titulo = r.titulo ?? "";
     if (!titulo) continue;
-    const fecha = parseFecha(r.fecha ?? "");
-    const fechaFin = parseFecha(r.fecha_fin ?? r.hasta ?? "");
+    const fecha = fechaConAviso(r.fecha ?? "", titulo);
+    const fechaFin = fechaConAviso(r.fecha_fin ?? r.hasta ?? "", titulo);
     out.push({
       id: slug(r.id || `${titulo}-${fecha ?? ""}`),
       fecha,
@@ -357,20 +389,28 @@ export function parseDocentes(csv: string): Docente[] {
 }
 
 export const isDireccion = (d: Docente) => plain(d.rol).startsWith("direc");
-export const isDocenteBase = (d: Docente) => plain(d.rol) === "docente";
 
 /**
  * Próximos (desde hoy, ascendente) y pasados (por año descendente, después por fecha).
- * Sin fecha exacta: si fecha_texto trae un año posterior al actual va a próximos ("Febrero 2027");
- * si no, a pasados dentro de su año. Sin año en ningún lado: al final de pasados.
+ * Sin fecha exacta se mira fecha_texto: "Diciembre 2026" es próximo si el mes no pasó; con solo
+ * el año ("Temporada 2026") es próximo solo si el año todavía no empezó. Sin año: al final de pasados.
  */
 export function splitEventos(eventos: Evento[], today: string) {
-  const thisYear = today.slice(0, 4);
-  // Una temporada en curso (fecha_fin >= hoy) sigue siendo "próxima".
-  const isProximo = (e: Evento) =>
-    e.fecha !== null ? (e.fechaFin ?? e.fecha) >= today : yearOf(e) > thisYear;
-  // "9999" manda al final a los que no tienen fecha dentro de su grupo
-  const asc = (e: Evento) => e.fecha ?? `${yearOf(e) || "9999"}-99`;
+  const thisMonth = today.slice(0, 7);
+  const isProximo = (e: Evento) => {
+    // Una temporada en curso (fecha_fin >= hoy) sigue siendo "próxima".
+    if (e.fecha !== null) return (e.fechaFin ?? e.fecha) >= today;
+    const { anio, mes } = mesAnioTexto(e.fechaTexto);
+    if (!anio) return false;
+    // Solo año: el año en curso cuenta como pasado ("Verano 2026" ya ocurrió en octubre).
+    return mes ? `${anio}-${mes}` >= thisMonth : anio > today.slice(0, 4);
+  };
+  // Sin día: al final de su mes, o de su año; "9999" manda al final a los que no tienen año
+  const asc = (e: Evento) => {
+    if (e.fecha) return e.fecha;
+    const { anio, mes } = mesAnioTexto(e.fechaTexto);
+    return `${anio || "9999"}-${mes || "99"}-99`;
+  };
   const proximos = eventos
     .filter(isProximo)
     .sort((a, b) => asc(a).localeCompare(asc(b)));
@@ -384,7 +424,7 @@ export function splitEventos(eventos: Evento[], today: string) {
   return { proximos, pasados };
 }
 
-const MESES = [
+export const MESES = [
   "enero",
   "febrero",
   "marzo",
@@ -398,6 +438,22 @@ const MESES = [
   "noviembre",
   "diciembre",
 ];
+
+/**
+ * "Diciembre 2026" -> { anio: "2026", mes: "12" }; vacíos si no aparecen. En un rango
+ * ("Marzo a mayo 2026", "Diciembre 2026 a enero 2027") vale el final: el evento sigue siendo
+ * próximo hasta que termina.
+ */
+export function mesAnioTexto(texto: string): { anio: string; mes: string } {
+  const anio = texto.match(/\d{4}/g)?.at(-1) ?? "";
+  // el último mes que aparece en el texto; "setiembre" también se usa en Argentina
+  let mes = "";
+  for (const p of normalizeKey(texto).split("_")) {
+    const i = MESES.indexOf(p === "setiembre" ? "septiembre" : p);
+    if (i >= 0) mes = String(i + 1).padStart(2, "0");
+  }
+  return { anio, mes };
+}
 
 export function formatFecha(
   e: Pick<Evento, "fecha" | "fechaTexto">,

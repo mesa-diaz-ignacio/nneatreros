@@ -1,9 +1,11 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import {
   canonicalGrupo,
+  mesAnioTexto,
   parseBool,
   parseClases,
   parseDia,
+  parseDias,
   parseDocentes,
   parseEventos,
   parseFecha,
@@ -15,6 +17,8 @@ import {
   todayAR,
 } from "./content";
 import { parseCsv } from "./csv";
+import { fetchTabCsv } from "./sheet";
+import { siteUrl } from "./site";
 
 describe("parseCsv", () => {
   test("comillas, comas y saltos de línea dentro de celdas, BOM y CRLF", () => {
@@ -178,6 +182,7 @@ describe("casos de la revisión", () => {
       "titulo,fecha,fecha_texto\nA,2026-01-10,\nB,2019-05-01,\nC,,Verano 2026\nD,,Febrero 2027\nE,,\n",
     );
     const { proximos, pasados } = splitEventos(eventos, "2026-10-25");
+    // "Verano 2026" sin mes: el año en curso cuenta como pasado
     expect(proximos.map((e) => e.titulo)).toEqual(["D"]);
     expect(pasados.map((e) => e.titulo)).toEqual(["A", "C", "B", "E"]);
   });
@@ -204,4 +209,122 @@ describe("casos del QA", () => {
       "https://www.example.com/x.jpg",
     );
   });
+});
+
+describe("edge cases de la capa de datos", () => {
+  test("rangos de días se expanden en el orden de la semana", () => {
+    expect(parseDias("Lunes a viernes")).toEqual([
+      "lunes",
+      "martes",
+      "miercoles",
+      "jueves",
+      "viernes",
+    ]);
+    expect(parseDias("Mar-Jue")).toEqual(["martes", "miercoles", "jueves"]);
+    expect(parseDias("Lunes - Miércoles")).toEqual([
+      "lunes",
+      "martes",
+      "miercoles",
+    ]);
+    expect(parseDias("lun–mié y sábado")).toEqual([
+      "lunes",
+      "martes",
+      "miercoles",
+      "sabado",
+    ]);
+    expect(parseDias("de jueves al sábado")).toEqual([
+      "jueves",
+      "viernes",
+      "sabado",
+    ]);
+    expect(parseDias("sábado a lunes")).toEqual(["sabado", "domingo", "lunes"]);
+    expect(parseDias("lunes a feriado")).toEqual([]);
+  });
+  test("parseDia exige un día o un prefijo válido", () => {
+    expect(parseDia("lunesito")).toBeNull();
+    expect(parseDia("marzo")).toBeNull();
+    expect(parseDia("juernes")).toBeNull();
+    expect(parseDia("mié")).toBe("miercoles");
+    expect(parseDia("Sábados")).toBe("sabado");
+    expect(parseDia("vie.")).toBe("viernes");
+  });
+  test("una comilla a mitad de celda es literal; una sin cerrar es error", () => {
+    expect(parseCsv('a,b\nTV 12" pulgadas,x\n')).toEqual([
+      ["a", "b"],
+      ['TV 12" pulgadas', "x"],
+    ]);
+    expect(() => parseCsv('a,b\n"sin cerrar,x\n')).toThrow();
+  });
+  test("urls con puerto y sin esquema; imágenes locales sin query ni hash", () => {
+    expect(safeUrl("www.passline.com:443/x")).toBe(
+      "https://www.passline.com/x",
+    );
+    expect(safeUrl("passline.com:8080/x")).toBe("https://passline.com:8080/x");
+    expect(safeUrl("mailto:a@b.com")).toBeNull();
+    expect(safeImage("/img/x.jpg?v=2")).toBe("/img/x.jpg");
+    expect(safeImage("/img/x.jpg#foto")).toBe("/img/x.jpg");
+  });
+  test("fecha que no se entiende avisa en el log", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    const [e] = parseEventos("titulo,fecha\nX,el 20 de diciembre\nY,\n");
+    expect(e.fecha).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+  test("sin fecha exacta se usa el mes de fecha_texto", () => {
+    expect(mesAnioTexto("Diciembre 2026")).toEqual({ anio: "2026", mes: "12" });
+    expect(mesAnioTexto("setiembre de 2026")).toEqual({
+      anio: "2026",
+      mes: "09",
+    });
+    expect(mesAnioTexto("Temporada 2026")).toEqual({ anio: "2026", mes: "" });
+    // En un rango vale el final: "Marzo a mayo" sigue próximo en abril.
+    expect(mesAnioTexto("Marzo a mayo 2026")).toEqual({
+      anio: "2026",
+      mes: "05",
+    });
+    expect(mesAnioTexto("Diciembre 2026 a enero 2027")).toEqual({
+      anio: "2027",
+      mes: "01",
+    });
+    const rango = parseEventos("titulo,fecha_texto\nGira,Marzo a mayo 2026\n");
+    expect(splitEventos(rango, "2026-04-01").proximos).toHaveLength(1);
+    expect(splitEventos(rango, "2026-06-01").pasados).toHaveLength(1);
+    const eventos = parseEventos(
+      "titulo,fecha,fecha_texto\nDic,,Diciembre 2026\nOct,,Octubre 2026\nSep,,Septiembre 2026\nAnio,,2026\nViejo,,2025\nFecha,2026-11-10,\n",
+    );
+    const { proximos, pasados } = splitEventos(eventos, "2026-10-25");
+    expect(proximos.map((e) => e.titulo)).toEqual(["Oct", "Fecha", "Dic"]);
+    expect(pasados.map((e) => e.titulo)).toEqual(["Sep", "Anio", "Viejo"]);
+  });
+});
+
+test("siteUrl tolera vacío, sin protocolo y barra final", () => {
+  expect(siteUrl("")).toBe("https://nneatreros.vercel.app");
+  expect(siteUrl(undefined)).toBe("https://nneatreros.vercel.app");
+  expect(siteUrl("nneatreros.com.ar")).toBe("https://nneatreros.com.ar");
+  expect(siteUrl("https://nneatreros.com.ar/")).toBe(
+    "https://nneatreros.com.ar",
+  );
+  expect(siteUrl("http://localhost:3001/")).toBe("http://localhost:3001");
+});
+
+test("una columna clave renombrada hace fallar la pestaña", async () => {
+  const fetchOrig = globalThis.fetch;
+  const csv = (body: string) =>
+    (async () =>
+      new Response(body, {
+        headers: { "content-type": "text/csv" },
+      })) as unknown as typeof fetch;
+  const warn = spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    globalThis.fetch = csv("titulo,Fecha,Activa\nX,2026-12-20,SI\n");
+    await expect(fetchTabCsv("eventos")).rejects.toThrow(/activo/);
+    globalThis.fetch = csv("dia,disciplina,activo,Inicio\nlunes,Jazz,SI,18\n");
+    await expect(fetchTabCsv("clases")).resolves.toContain("Jazz");
+    expect(warn).toHaveBeenCalled(); // faltan hora_fin, grupo…
+  } finally {
+    globalThis.fetch = fetchOrig;
+    warn.mockRestore();
+  }
 });

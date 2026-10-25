@@ -1,17 +1,11 @@
-import { Header } from "@/components/header";
-import { RevealObserver } from "@/components/reveal";
+import { PageShell } from "@/components/page-shell";
 import { Clases } from "@/components/sections/clases";
 import { Compania } from "@/components/sections/compania";
-import { Competencias } from "@/components/sections/competencias";
-import { Contacto, FAQ } from "@/components/sections/contacto";
-import { Footer } from "@/components/sections/footer";
 import { Hero } from "@/components/sections/hero";
 import { Historia } from "@/components/sections/historia";
 import { Prensa } from "@/components/sections/prensa";
-import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { splitEventos } from "@/lib/content";
 import { getContent } from "@/lib/data";
-import { PHOTO_CREDITS } from "@/lib/images";
 import { instagramUrl, SITE } from "@/lib/site";
 
 export default async function Home() {
@@ -23,33 +17,18 @@ export default async function Home() {
       `⚠ [contenido] Sin acceso a la Google Sheet para: ${fromSeed.map(([n]) => n).join(", ")}. Se publicó con data/seed/ (correr "bun run seed:pull" para actualizarlo).`,
     );
   }
-  const { proximos, pasados } = splitEventos(eventos, today);
+  const { proximos } = splitEventos(eventos, today);
   const funciones = proximos.filter((e) => e.categoria === "obra");
-  const otrosProximos = proximos.filter((e) => e.categoria !== "obra");
 
   return (
-    <>
-      <a
-        href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-cafe focus:px-4 focus:py-2 focus:text-papel"
-      >
-        Saltar al contenido
-      </a>
-      <Header />
-      <main id="contenido" tabIndex={-1} className="outline-none">
-        <Hero />
-        <Historia docentes={docentes} />
-        <Clases clases={clases} />
-        <Compania funciones={funciones} />
-        <Competencias proximos={otrosProximos} pasados={pasados} />
-        <Prensa />
-        <Contacto />
-      </main>
-      <Footer credits={PHOTO_CREDITS} />
-      <WhatsAppFloat />
-      <RevealObserver />
+    <PageShell>
+      <Hero />
+      <Historia docentes={docentes} />
+      <Clases clases={clases} />
+      <Compania funciones={funciones} />
+      <Prensa />
       <JsonLd proximos={proximos} />
-    </>
+    </PageShell>
   );
 }
 
@@ -95,29 +74,23 @@ function JsonLd({
         instagramUrl(SITE.instagramCompania),
       ],
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: FAQ.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-    },
-    // Solo eventos con fecha exacta y confirmados: Google exige startDate y penaliza datos falsos.
+    // Solo eventos con fecha exacta, confirmados y con lugar: Google exige startDate y
+    // location.address, y penaliza datos falsos.
     ...proximos
-      .filter((e) => e.fecha && e.confirmado)
+      .filter((e) => e.fecha && e.confirmado && (e.lugar || e.ciudad))
       .map((e) => ({
         "@context": "https://schema.org",
         "@type": e.categoria === "obra" ? "TheaterEvent" : "DanceEvent",
         name: e.titulo,
         startDate: e.fecha,
+        endDate: e.fechaFin ?? undefined,
         eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         location: {
           "@type": "Place",
-          name: e.lugar || e.ciudad || "A confirmar",
-          address: e.ciudad || undefined,
+          name: e.lugar || e.ciudad,
+          // Sin ciudad, el nombre del lugar es la mejor dirección que hay.
+          address: e.ciudad || e.lugar,
         },
         ...(e.link ? { url: e.link } : {}),
         performer: { "@type": "PerformingGroup", name: SITE.name },

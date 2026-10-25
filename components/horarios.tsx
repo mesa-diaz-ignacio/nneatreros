@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   type Clase,
   DIA_LABEL,
@@ -10,7 +17,9 @@ import {
   GRUPOS,
 } from "@/lib/content";
 import { whatsappLink } from "@/lib/site";
-import { WhatsAppIcon } from "./icons";
+import { Desplegable } from "./desplegable";
+import { Entrada } from "./entrada";
+import { Segmented } from "./segmented";
 
 const ALL = "__all";
 
@@ -38,16 +47,14 @@ function claseMeta(c: Clase): string {
   return unique.join(" · ");
 }
 
-function horario(c: Clase): string {
-  if (!c.inicio) return "A confirmar";
-  return c.fin ? `${c.inicio} – ${c.fin}` : c.inicio;
-}
-
 export function Horarios({ clases }: { clases: Clase[] }) {
   const [grupo, setGrupo] = useState<string>(ALL);
   const [disciplina, setDisciplina] = useState<string>(ALL);
   const [hoy, setHoy] = useState<Dia | null>(null);
+  const [dia, setDia] = useState<Dia | null>(null);
   const selectId = useId();
+  const tabsRef = useRef<HTMLFieldSetElement>(null);
+  const [marca, setMarca] = useState<{ x: number; w: number } | null>(null);
 
   useEffect(() => {
     // El "hoy" del estudio, no el del visitante (alguien de afuera mirando los horarios).
@@ -100,15 +107,61 @@ export function Horarios({ clases }: { clases: Clase[] }) {
     [porGrupo, disciplinaActiva],
   );
 
-  const porDia = useMemo(() => {
-    const map = new Map<Dia, Clase[]>();
-    for (const c of visibles) map.set(c.dia, [...(map.get(c.dia) ?? []), c]);
-    return DIAS.filter((d) => map.has(d)).map(
-      (d) => [d, map.get(d) ?? []] as const,
-    );
+  // Los días salen de la grilla completa para que las pestañas no salten al filtrar.
+  const dias = useMemo(
+    () => DIAS.filter((d) => clases.some((c) => c.dia === d)),
+    [clases],
+  );
+
+  const conteo = useMemo(() => {
+    const map = new Map<Dia, number>();
+    for (const c of visibles) map.set(c.dia, (map.get(c.dia) ?? 0) + 1);
+    return map;
   }, [visibles]);
 
-  const hayAConfirmar = visibles.some((c) => !c.confirmado || !c.inicio);
+  // Arranca en hoy; si el día elegido se queda sin clases con el filtro, salta al primero que tenga.
+  const preferido = dia ?? hoy;
+  const diaActivo =
+    preferido && conteo.has(preferido)
+      ? preferido
+      : (dias.find((d) => conteo.has(d)) ?? null);
+
+  const delDia = useMemo(
+    () => visibles.filter((c) => c.dia === diaActivo),
+    [visibles, diaActivo],
+  );
+
+  const hayAConfirmar = delDia.some((c) => !c.confirmado || !c.inicio);
+
+  // Hasta que se elige un día a mano no hay animación: ni en la primera medida ni al pasar a hoy.
+  const animar = dia !== null;
+
+  // El subrayado del día activo se mide del botón real, así sigue al día aunque la fila scrollee.
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    if (!tabs || !diaActivo) return;
+    const btn = tabs.querySelector<HTMLElement>(`[data-dia="${diaActivo}"]`);
+    if (!btn) return;
+    const borde = Number.parseFloat(getComputedStyle(tabs).paddingLeft);
+    const medir = () => {
+      setMarca({ x: btn.offsetLeft, w: btn.offsetWidth });
+      // En mobile la fila scrollea: trae el día activo a la vista sin mover la ventana.
+      const desde = btn.offsetLeft - borde;
+      const hasta = btn.offsetLeft + btn.offsetWidth + borde - tabs.clientWidth;
+      if (tabs.scrollLeft > desde || tabs.scrollLeft < hasta) {
+        tabs.scrollTo({
+          left: tabs.scrollLeft > desde ? desde : hasta,
+          behavior: animar ? "smooth" : "instant",
+        });
+      }
+    };
+    medir();
+    // Las fuentes web y el conteo de clases cambian el ancho de los botones después de medir.
+    const ro = new ResizeObserver(medir);
+    ro.observe(tabs);
+    for (const el of tabs.querySelectorAll("[data-dia]")) ro.observe(el);
+    return () => ro.disconnect();
+  }, [diaActivo, animar]);
 
   if (clases.length === 0) {
     return (
@@ -118,51 +171,36 @@ export function Horarios({ clases }: { clases: Clase[] }) {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 border-y border-cafe/15 py-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border-y border-cafe/15 py-5 lg:flex-row lg:items-end lg:justify-between">
         <fieldset className="min-w-0">
           <legend className="kicker mb-3 text-caramelo">¿Para quién?</legend>
-          <div className="no-scrollbar -mx-4 -my-1.5 flex gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:flex-wrap sm:px-0">
-            {[ALL, ...grupos].map((g) => {
-              const active = grupo === g;
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setGrupo(g)}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? "border-cafe bg-cafe text-papel"
-                      : "border-cafe/25 text-tinta hover:border-cafe hover:bg-cafe/5"
-                  }`}
-                >
-                  {g === ALL ? "Todas las edades" : g}
-                </button>
-              );
-            })}
-          </div>
+          <Segmented
+            opciones={[ALL, ...grupos].map((g) => ({
+              value: g,
+              label: g === ALL ? "Todas las edades" : g,
+            }))}
+            value={grupo}
+            onChange={setGrupo}
+          />
         </fieldset>
-        <div className="flex flex-col gap-2 lg:min-w-64">
-          <label htmlFor={selectId} className="kicker text-caramelo">
+        <div className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
+          <label
+            id={`${selectId}-label`}
+            htmlFor={selectId}
+            className="kicker text-caramelo"
+          >
             Disciplina
           </label>
-          <select
+          <Desplegable
             id={selectId}
+            labelId={`${selectId}-label`}
+            opciones={[
+              { value: ALL, label: `Todas (${disciplinas.length})` },
+              ...disciplinas.map((d) => ({ value: d, label: d })),
+            ]}
             value={disciplinaActiva}
-            onChange={(e) => setDisciplina(e.target.value)}
-            className="w-full appearance-none rounded-full border border-cafe/25 bg-papel bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat px-4 py-2.5 pr-10 text-sm"
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23432818' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-            }}
-          >
-            <option value={ALL}>Todas ({disciplinas.length})</option>
-            {disciplinas.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+            onChange={setDisciplina}
+          />
         </div>
       </div>
 
@@ -171,72 +209,129 @@ export function Horarios({ clases }: { clases: Clase[] }) {
         filtro
       </p>
 
-      {porDia.length === 0 ? (
+      {diaActivo === null ? (
         <EmptyState text="No hay clases con ese filtro todavía. Escribinos y te contamos qué opciones hay." />
       ) : (
-        <div className="divide-y divide-cafe/15">
-          {porDia.map(([dia, items]) => (
-            <section
-              key={dia}
-              aria-labelledby={`dia-${dia}`}
-              className="grid gap-4 py-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8"
-            >
-              <h3
-                id={`dia-${dia}`}
-                className="display flex items-baseline gap-3 text-3xl md:block"
-              >
-                {DIA_LABEL[dia]}
-                {hoy === dia && (
-                  <span className="kicker rounded-full bg-dorado/25 px-2.5 py-1 align-middle text-[0.65rem] text-cafe md:mt-3 md:inline-block">
+        <div className="mt-10">
+          <fieldset
+            ref={tabsRef}
+            className="no-scrollbar relative -mx-4 flex min-w-0 overflow-x-auto border-b border-cafe/15 px-4 sm:mx-0 sm:px-0"
+          >
+            <legend className="sr-only">Día de la semana</legend>
+            {dias.map((d) => {
+              const n = conteo.get(d) ?? 0;
+              const active = d === diaActivo;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  data-dia={d}
+                  aria-pressed={active}
+                  disabled={n === 0}
+                  onClick={() => setDia(d)}
+                  className={`group relative flex min-h-11 shrink-0 flex-col items-start px-3 pt-1 pb-4 text-left transition-colors first:pl-0 sm:flex-1 sm:px-4 sm:first:pl-0 ${
+                    active
+                      ? "text-tinta"
+                      : "text-tinta/55 hover:text-tinta disabled:text-tinta/25"
+                  }`}
+                >
+                  <span className="flex items-start gap-1">
+                    <span className="afiche text-[clamp(2.4rem,4.6vw,3.75rem)] font-black whitespace-nowrap xl:text-[2.9rem]">
+                      <span className="xl:hidden">
+                        {DIA_LABEL[d].slice(0, 3)}
+                      </span>
+                      <span className="hidden xl:inline">{DIA_LABEL[d]}</span>
+                    </span>
+                    <span className="text-xs font-semibold tabular-nums">
+                      {n}
+                      <span className="sr-only">
+                        {n === 1 ? " clase" : " clases"}
+                      </span>
+                    </span>
+                  </span>
+                  <span
+                    className={`kicker mt-1.5 text-[0.62rem] ${hoy === d ? "text-caramelo" : "invisible"}`}
+                  >
                     Hoy
                   </span>
-                )}
-              </h3>
-              <ul className="grid grid-cols-1 gap-3">
-                {items.map((c) => (
-                  <li
-                    key={c.id}
-                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-2xl bg-papel p-4 ring-1 ring-cafe/10 transition-shadow hover:ring-cafe/30 sm:grid-cols-[7.5rem_minmax(0,1fr)_auto] sm:p-5"
-                  >
-                    <p className="col-span-2 font-semibold text-caramelo tabular-nums sm:col-span-1">
-                      {horario(c)}
-                    </p>
-                    <div className="min-w-0">
-                      <p className="font-serif text-xl leading-tight">
-                        {c.disciplina}
-                      </p>
-                      <p className="mt-1 text-sm text-tinta-suave">
-                        {claseMeta(c)}
-                      </p>
-                      {!c.confirmado && (
-                        <p className="mt-2 inline-block rounded-full bg-arena px-2.5 py-0.5 text-xs text-tinta-suave">
-                          Horario a confirmar
-                        </p>
+                </button>
+              );
+            })}
+            {marca && (
+              <span
+                aria-hidden="true"
+                className="subrayado absolute bottom-0 left-0 h-[3px] bg-caramelo"
+                style={{
+                  translate: `${marca.x}px 0`,
+                  width: marca.w,
+                  transition: animar ? undefined : "none",
+                }}
+              />
+            )}
+          </fieldset>
+
+          <section aria-labelledby="dia-activo" className="mt-8">
+            <h4 id="dia-activo" className="kicker text-tinta-suave">
+              {DIA_LABEL[diaActivo]}
+              {hoy === diaActivo && " (hoy)"} / {delDia.length}{" "}
+              {delDia.length === 1 ? "clase" : "clases"}
+            </h4>
+            <ul
+              // La key reinicia la entrada escalonada de las filas en cada cambio de día o filtro.
+              key={`${diaActivo}-${grupo}-${disciplinaActiva}`}
+              className="mt-3 divide-y divide-cafe/15 border-y border-cafe/15"
+            >
+              {delDia.map((c, i) => (
+                <li
+                  key={c.id}
+                  className="fila-entra group grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 py-5 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:py-6"
+                  style={{ "--i": i } as CSSProperties}
+                >
+                  <p className="tabular-nums">
+                    <span className="afiche block text-[clamp(2.1rem,4vw,3.25rem)] font-black text-caramelo">
+                      {c.inicio || "—"}
+                    </span>
+                    <span className="mt-1 block text-xs text-tinta-suave">
+                      {!c.inicio
+                        ? "Hora a confirmar"
+                        : c.fin
+                          ? `hasta ${c.fin}`
+                          : null}
+                      {c.inicio && !c.confirmado && (
+                        <span className="block">a confirmar</span>
                       )}
-                    </div>
-                    <a
-                      href={whatsappLink(claseMessage(c))}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex size-11 items-center justify-center gap-2 self-center rounded-full bg-cafe text-sm font-semibold text-papel transition-colors hover:bg-caramelo sm:size-auto sm:px-4 sm:py-2.5"
-                    >
-                      <WhatsAppIcon className="size-4" />
-                      <span className="sr-only sm:not-sr-only">Probar</span>
-                      <span className="sr-only">
-                        {" "}
-                        {c.disciplina} del {DIA_LABEL[c.dia]} por WhatsApp
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+                    </span>
+                  </p>
+                  <div className="min-w-0">
+                    <p className="font-serif text-lg leading-snug text-balance transition-colors group-hover:text-caramelo sm:text-2xl">
+                      {c.disciplina}
+                    </p>
+                    <p className="mt-1 text-sm text-tinta-suave">
+                      {claseMeta(c)}
+                    </p>
+                  </div>
+                  {/* El mismo CTA que la navbar; en mobile baja debajo del nombre de la clase. */}
+                  <Entrada
+                    href={whatsappLink(claseMessage(c))}
+                    size="sm"
+                    tono="cafe"
+                    className="col-start-2 mt-4 justify-self-start sm:col-start-auto sm:mt-0"
+                  >
+                    Contactanos
+                    <span className="sr-only">
+                      {" "}
+                      por {c.disciplina} del {DIA_LABEL[c.dia]}
+                    </span>
+                  </Entrada>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       )}
 
       {hayAConfirmar && (
-        <p className="mt-2 text-sm text-tinta-suave">
+        <p className="mt-4 text-sm text-tinta-suave">
           Algunos horarios pueden cambiar durante el año. Confirmalos por
           WhatsApp antes de venir.
         </p>
@@ -247,19 +342,18 @@ export function Horarios({ clases }: { clases: Clase[] }) {
 
 function EmptyState({ text }: { text: string }) {
   return (
-    <div className="rounded-3xl bg-arena/60 p-8 text-center">
+    <div className="rounded-2xl bg-arena/60 p-8 text-center">
       <p className="mx-auto max-w-md text-lg">{text}</p>
-      <a
+      <Entrada
         href={whatsappLink(
           "¡Hola! Quiero consultar por los horarios de las clases.",
         )}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-cafe px-5 py-3 font-semibold text-papel hover:bg-caramelo"
+        size="sm"
+        tono="cafe"
+        className="mt-5"
       >
-        <WhatsAppIcon className="size-4" />
         Consultar horarios
-      </a>
+      </Entrada>
     </div>
   );
 }

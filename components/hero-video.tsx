@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
+// Vertical = video vertical. `orientation` y no un aspect-ratio: en un iPad vertical (1024×1366)
+// el corte en 4/5 quedaba en el borde y cambiaba de versión según se mostrara o no la barra de Safari.
+const PORTRAIT_MQ = "(orientation: portrait)";
+
 /**
  * Video de fondo mudo en loop. Elige versión vertical u horizontal según la pantalla,
- * no reproduce con "reducir movimiento" ni con ahorro de datos (queda el póster),
+ * no reproduce con "reducir movimiento", ahorro de datos o red lenta (queda el póster),
  * y se pausa cuando sale de pantalla para no gastar batería.
- * El estado del botón sale de los eventos del <video>: si el navegador rechaza play()
- * (iOS en ahorro de energía) o se remonta al rotar, la etiqueta no miente.
  */
 export function HeroVideo({
   posterDesktop,
@@ -17,20 +19,25 @@ export function HeroVideo({
   posterMobile: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const userPaused = useRef(false);
   const [variant, setVariant] = useState<"desktop" | "mobile" | null>(null);
   const [allowed, setAllowed] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  // El navegador rechazó el play (p. ej. iOS en modo ahorro de batería): queda solo el póster.
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
-    const portrait = window.matchMedia("(max-aspect-ratio: 4/5)");
+    const portrait = window.matchMedia(PORTRAIT_MQ);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const saveData = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
-    ).connection?.saveData;
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    const slow = ["slow-2g", "2g", "3g"].includes(
+      connection?.effectiveType ?? "",
+    );
     const update = () => {
       setVariant(portrait.matches ? "mobile" : "desktop");
-      setAllowed(!reduce.matches && !saveData);
+      setAllowed(!reduce.matches && !connection?.saveData && !slow);
     };
     update();
     portrait.addEventListener("change", update);
@@ -43,35 +50,26 @@ export function HeroVideo({
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || !variant || !allowed) return;
+    if (!video || !variant || !allowed || blocked) return;
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !userPaused.current)
-        video.play().catch(() => {});
+      if (entry.isIntersecting)
+        video.play().catch((e: DOMException) => {
+          // AbortError es un pause() que cortó el play; lo demás (bloqueo, formato) deja el póster.
+          if (e.name !== "AbortError") setBlocked(true);
+        });
       else video.pause();
     });
     io.observe(video);
     return () => io.disconnect();
-  }, [variant, allowed]);
+  }, [variant, allowed, blocked]);
 
-  const toggle = () => {
-    const video = ref.current;
-    if (!video) return;
-    if (video.paused) {
-      userPaused.current = false;
-      video.play().catch(() => {});
-    } else {
-      userPaused.current = true;
-      video.pause();
-    }
-  };
-
-  const showVideo = variant !== null && allowed;
+  const showVideo = variant !== null && allowed && !blocked;
 
   return (
     <>
       {/* Póster como imagen real: es el LCP, se ve antes de hidratar y si el video no carga. */}
       <picture>
-        <source media="(max-aspect-ratio: 4/5)" srcSet={posterMobile} />
+        <source media={PORTRAIT_MQ} srcSet={posterMobile} />
         <img
           src={posterDesktop}
           alt=""
@@ -92,18 +90,7 @@ export function HeroVideo({
           poster={variant === "mobile" ? posterMobile : posterDesktop}
           aria-hidden="true"
           tabIndex={-1}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
         />
-      )}
-      {showVideo && (
-        <button
-          type="button"
-          onClick={toggle}
-          className="absolute top-20 right-4 z-10 rounded-full border border-papel/40 bg-black/30 px-3 py-1.5 text-xs font-medium text-papel backdrop-blur hover:bg-black/50 sm:right-6 lg:top-24 lg:right-10"
-        >
-          {playing ? "Pausar video" : "Reproducir video"}
-        </button>
       )}
     </>
   );

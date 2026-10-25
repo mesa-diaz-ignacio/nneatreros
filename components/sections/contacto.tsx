@@ -1,5 +1,8 @@
+import type { ReactNode } from "react";
+import { IMG } from "@/lib/images";
 import { instagramUrl, SITE, whatsappLink } from "@/lib/site";
-import { InstagramIcon, PinIcon, PlusIcon, WhatsAppIcon } from "../icons";
+import { Entrada } from "../entrada";
+import { SmartImage } from "../smart-image";
 
 export const FAQ = [
   {
@@ -33,124 +36,192 @@ export const FAQ = [
 ];
 
 const addressLine = `${SITE.address.street}, ${SITE.address.floor}`;
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.mapsQuery)}&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.mapsQuery)}`;
 
+/** Apertura de /conocenos: titular de afiche, los datos como los créditos de un programa y el mapa al lado. */
 export function Contacto() {
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.mapsQuery)}&output=embed`;
-  const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.mapsQuery)}`;
-
   return (
     <section
       id="contacto"
       aria-labelledby="contacto-title"
-      className="grain bg-crema"
+      className="on-dark grain bg-cafe-hondo text-papel"
     >
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-10 lg:py-32">
-        <div className="grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-5" data-reveal>
-            <p className="kicker text-caramelo">Contacto</p>
-            <h2
-              id="contacto-title"
-              className="display mt-4 text-[clamp(2.6rem,6vw,5rem)]"
-            >
-              Vení a <em className="text-caramelo">conocernos.</em>
-            </h2>
-            <address className="mt-8 space-y-5 not-italic">
-              <a
+      {/* Abre su propia página: el padding de arriba deja lugar al header fijo. */}
+      <div className="mx-auto max-w-7xl px-4 pt-32 pb-24 sm:px-6 lg:px-10 lg:pt-40 lg:pb-28">
+        <div data-reveal>
+          <p className="kicker text-dorado">Conocenos</p>
+          <h1
+            id="contacto-title"
+            className="afiche mt-6 text-[clamp(4.2rem,14.5vw,13rem)] font-black"
+          >
+            Vení a
+            <br />
+            <em className="text-dorado not-italic">conocernos.</em>
+          </h1>
+        </div>
+
+        <div className="mt-14 grid gap-12 border-t border-papel/15 pt-10 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-6" data-reveal>
+            <dl className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+              <Credito
+                rotulo="Dónde"
                 href={mapLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex gap-4 hover:text-caramelo"
+                detalle={`${SITE.address.locality}, ${SITE.address.region}`}
               >
-                <PinIcon className="mt-1 size-5 shrink-0 text-caramelo" />
-                <span>
-                  <span className="block font-serif text-2xl">
-                    {addressLine}
-                  </span>
-                  <span className="text-tinta-suave">
-                    {SITE.address.locality}, {SITE.address.region}
-                  </span>
-                </span>
-              </a>
-              <a
+                {addressLine}
+              </Credito>
+              <Credito
+                rotulo="Escribinos"
                 href={whatsappLink(
                   "¡Hola! Quiero info sobre las clases de NNeatreros.",
                 )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex gap-4 hover:text-caramelo"
+                detalle="WhatsApp, para clases, cuotas y clase de prueba"
               >
-                <WhatsAppIcon className="mt-1 size-5 shrink-0 text-caramelo" />
-                <span>
-                  <span className="block font-serif text-2xl">
-                    {SITE.whatsappDisplay}
-                  </span>
-                  <span className="text-tinta-suave">
-                    WhatsApp, para clases, cuotas y clase de prueba
-                  </span>
-                </span>
-              </a>
-              <a
+                {SITE.whatsappDisplay}
+              </Credito>
+              <Credito
+                rotulo="El estudio"
                 href={instagramUrl(SITE.instagram)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex gap-4 hover:text-caramelo"
+                detalle="Novedades, audiciones y funciones"
               >
-                <InstagramIcon className="mt-1 size-5 shrink-0 text-caramelo" />
-                <span>
-                  <span className="block font-serif text-2xl">
-                    @{SITE.instagram}
-                  </span>
-                  <span className="text-tinta-suave">
-                    Novedades, audiciones y funciones
-                  </span>
-                </span>
-              </a>
-            </address>
-            <a
+                @{SITE.instagram}
+              </Credito>
+              <Credito
+                rotulo="La compañía"
+                href={instagramUrl(SITE.instagramCompania)}
+                detalle="NNEA Danza Teatro: obras y giras"
+              >
+                @{SITE.instagramCompania}
+              </Credito>
+            </dl>
+            {/* La misma entrada "Contactanos" del header, en tamaño grande. */}
+            <Entrada
               href={whatsappLink(
-                "¡Hola! Quiero reservar una clase de prueba en NNeatreros.",
+                "¡Hola! Quiero hacer una consulta en NNeatreros.",
               )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-10 inline-flex items-center gap-2 rounded-full bg-cafe px-7 py-4 font-semibold text-papel transition-colors hover:bg-caramelo"
+              size="lg"
+              className="mt-12"
             >
-              <WhatsAppIcon className="size-5" />
-              Reservá tu clase de prueba
-            </a>
+              Contactanos
+            </Entrada>
           </div>
 
-          <div className="lg:col-span-7" data-reveal>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-arena ring-1 ring-cafe/10">
-              <iframe
-                title={`Mapa: ${addressLine}, ${SITE.address.locality}`}
-                src={mapSrc}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 size-full border-0 sepia-[0.35] saturate-[0.8]"
+          <div className="lg:col-span-6" data-reveal>
+            <Mapa />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Credito({
+  rotulo,
+  href,
+  detalle,
+  children,
+}: {
+  rotulo: string;
+  href: string;
+  detalle: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="kicker text-dorado">{rotulo}</dt>
+      <dd className="mt-3">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group block"
+        >
+          <span className="block font-serif text-2xl leading-tight break-words transition-colors lg:text-[1.3rem] xl:text-2xl group-hover:text-dorado">
+            {children}
+          </span>
+          <span className="mt-1.5 block text-sm text-papel/70">{detalle}</span>
+        </a>
+      </dd>
+    </div>
+  );
+}
+
+/** El mapa virado a la paleta de la casa. Sin la dirección encima: ya está en los créditos de al lado. */
+function Mapa() {
+  return (
+    <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-cafe ring-1 ring-papel/10 sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[26rem]">
+      <iframe
+        title={`Mapa: ${addressLine}, ${SITE.address.locality}`}
+        src={mapSrc}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        className="absolute inset-0 size-full border-0 grayscale-[1] sepia-[0.55] contrast-[1.05]"
+      />
+      {/* Tinte caramelo encima: deja pasar el mouse para que el mapa se siga pudiendo mover. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-caramelo/20 mix-blend-multiply"
+      />
+    </div>
+  );
+}
+
+/** Preguntas frecuentes como índice de programa: numeradas, en serif, con "Abrir" en texto. */
+export function Preguntas() {
+  return (
+    <section
+      id="preguntas"
+      aria-labelledby="preguntas-title"
+      className="grain bg-papel"
+    >
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-32">
+        <div className="lg:col-span-4" data-reveal>
+          <div className="lg:sticky lg:top-28">
+            <p className="kicker text-caramelo">Preguntas frecuentes</p>
+            <h2
+              id="preguntas-title"
+              className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+            >
+              Antes de tu{" "}
+              <em className="text-caramelo not-italic">primera clase.</em>
+            </h2>
+            <div className="img-frame muescas relative mt-10 hidden aspect-[3/4] w-48 overflow-hidden lg:block">
+              <SmartImage
+                src={IMG.conocenos.salon.src}
+                alt={IMG.conocenos.salon.alt}
+                sizes="12rem"
+                className="object-cover"
               />
             </div>
           </div>
         </div>
-
-        <div className="mt-24 grid gap-10 lg:grid-cols-12" id="preguntas">
-          <div className="lg:col-span-4" data-reveal>
-            <p className="kicker text-caramelo">Preguntas frecuentes</p>
-            <h3 className="display mt-3 text-4xl">Antes de tu primera clase</h3>
-          </div>
-          <div className="divide-y divide-cafe/15 border-y border-cafe/15 lg:col-span-8">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group py-1">
-                <summary className="flex cursor-pointer items-center justify-between gap-6 py-5 font-serif text-xl">
-                  {f.q}
-                  <PlusIcon className="size-5 shrink-0 text-caramelo transition-transform group-open:rotate-45" />
+        <ol className="border-t border-cafe/15 lg:col-span-8" data-reveal>
+          {FAQ.map((f, i) => (
+            <li key={f.q} className="border-b border-cafe/15">
+              <details className="acordeon group">
+                <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-baseline gap-4 py-6 [&::-webkit-details-marker]:hidden">
+                  <span className="kicker text-caramelo">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-serif text-xl leading-snug sm:text-2xl">
+                    {f.q}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="kicker text-tinta-suave transition-colors group-hover:text-caramelo"
+                  >
+                    <span className="group-open:hidden">Abrir</span>
+                    <span className="hidden group-open:inline">Cerrar</span>
+                  </span>
                 </summary>
-                <p className="max-w-2xl pb-6 leading-relaxed text-tinta-suave">
+                <p className="max-w-2xl pb-7 pl-[3.5rem] leading-relaxed text-tinta-suave">
                   {f.a}
                 </p>
               </details>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

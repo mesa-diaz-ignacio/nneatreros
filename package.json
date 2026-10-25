@@ -13,6 +13,7 @@
     "seed:pull": "bun scripts/seed-pull.ts"
   },
   "dependencies": {
+    "lenis": "1.3.16",
     "next": "16.4.3",
     "react": "19.3.0",
     "react-dom": "19.3.0"

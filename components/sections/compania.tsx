@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { type Evento, formatFecha } from "@/lib/content";
+import { type Evento, formatFecha, MESES } from "@/lib/content";
 import { IMG, type Img } from "@/lib/images";
-import { instagramUrl, SITE, whatsappLink } from "@/lib/site";
-import { ArrowIcon, InstagramIcon } from "../icons";
+import { whatsappLink } from "@/lib/site";
+import { Entrada } from "../entrada";
+import { ArrowIcon } from "../icons";
 
 const OBRAS = [
   {
@@ -27,6 +28,24 @@ const OBRAS = [
   },
 ] as const;
 
+const mesCorto = (m: number) => MESES[m - 1].slice(0, 3);
+
+/** Día (o rango) y mes abreviado para el bloque de fecha; null si no hay fecha exacta. */
+function diaFuncion(f: Evento): { dia: string; mes: string } | null {
+  if (!f.fecha || f.fechaTexto) return null;
+  const [, m, d] = f.fecha.split("-").map(Number);
+  const fin =
+    f.fechaFin && f.fechaFin !== f.fecha
+      ? f.fechaFin.split("-").map(Number)
+      : null;
+  if (!fin) return { dia: `${d}`, mes: mesCorto(m) };
+  // 3–31 oct, o 28–6 nov–dic si la temporada cruza de mes
+  return {
+    dia: `${d}–${fin[2]}`,
+    mes: fin[1] === m ? mesCorto(m) : `${mesCorto(m)}–${mesCorto(fin[1])}`,
+  };
+}
+
 export function Compania({ funciones }: { funciones: Evento[] }) {
   return (
     <section
@@ -35,31 +54,14 @@ export function Compania({ funciones }: { funciones: Evento[] }) {
       className="grain bg-papel"
     >
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-10 lg:py-32">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7" data-reveal>
-            <p className="kicker text-caramelo">La compañía</p>
-            <h2
-              id="compania-title"
-              className="display mt-4 text-[clamp(2.6rem,6vw,5rem)]"
-            >
-              NNEA <em className="text-caramelo">Danza Teatro</em>
-            </h2>
-          </div>
-          <div className="lg:col-span-5" data-reveal>
-            <p className="text-lg leading-relaxed text-tinta-suave">
-              Más que una compañía, NNEA es un espacio de investigación,
-              creación y formación. Nació dentro del estudio y hoy lleva sus
-              obras a teatros de Buenos Aires y de México.
-            </p>
-            <a
-              href={instagramUrl(SITE.instagramCompania)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 font-semibold text-caramelo hover:underline"
-            >
-              <InstagramIcon className="size-4" />@{SITE.instagramCompania}
-            </a>
-          </div>
+        <div data-reveal>
+          <p className="kicker text-caramelo">La compañía</p>
+          <h2
+            id="compania-title"
+            className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+          >
+            NNEA <em className="text-caramelo not-italic">Danza Teatro</em>
+          </h2>
         </div>
 
         <div className="mt-16 grid gap-6 lg:grid-cols-12">
@@ -69,7 +71,7 @@ export function Compania({ funciones }: { funciones: Evento[] }) {
             return (
               <article
                 key={o.key}
-                className={`group relative overflow-hidden rounded-[2rem] bg-cafe-hondo text-papel ${
+                className={`muescas group relative overflow-hidden bg-cafe-hondo text-papel ${
                   big
                     ? "min-h-[34rem] lg:col-span-7 lg:row-span-2"
                     : "min-h-[22rem] lg:col-span-5"
@@ -91,7 +93,7 @@ export function Compania({ funciones }: { funciones: Evento[] }) {
                 <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                   <p className="kicker text-dorado">{o.meta}</p>
                   <h3
-                    className={`display mt-3 ${big ? "text-6xl sm:text-7xl" : "text-5xl"}`}
+                    className={`afiche mt-3 font-black ${big ? "text-7xl sm:text-8xl" : "text-6xl"}`}
                   >
                     {o.title}
                   </h3>
@@ -99,9 +101,11 @@ export function Compania({ funciones }: { funciones: Evento[] }) {
                     {o.text}
                   </p>
                   {"quote" in o && (
-                    <p className="mt-4 max-w-lg border-l-2 border-dorado pl-4 font-serif text-lg italic text-papel/90">
-                      “{o.quote}”
-                    </p>
+                    <blockquote className="mt-4 max-w-lg font-serif text-xl leading-snug italic text-papel/90">
+                      <span className="text-dorado">“</span>
+                      {o.quote}
+                      <span className="text-dorado">”</span>
+                    </blockquote>
                   )}
                 </div>
                 {img.credit && (
@@ -114,62 +118,75 @@ export function Compania({ funciones }: { funciones: Evento[] }) {
           })}
         </div>
 
-        <div className="mt-16 grid gap-8 rounded-[2rem] bg-cafe p-7 text-papel sm:p-10 lg:grid-cols-12 lg:items-center on-dark">
-          <div className="lg:col-span-7">
-            <p className="kicker text-dorado">Próximas funciones</p>
+        <div className="muescas mt-16 grid gap-10 bg-cafe p-7 text-papel sm:p-10 lg:grid-cols-12 on-dark">
+          <div className="lg:col-span-6">
+            <p className="afiche text-4xl font-black">Próximas funciones</p>
             {funciones.length > 0 ? (
-              <ul className="mt-5 divide-y divide-papel/15">
-                {funciones.map((f) => (
-                  <li
-                    key={f.id}
-                    className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <p className="font-serif text-2xl">{f.titulo}</p>
-                      <p className="mt-1 text-sm text-papel/75">
-                        {[formatFecha(f), f.lugar, f.ciudad]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                    {f.link && (
-                      <a
-                        href={f.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-dorado px-5 py-2.5 text-sm font-semibold text-cafe-hondo hover:bg-papel sm:self-auto"
-                      >
-                        {f.linkTexto || "Entradas"}
-                        <ArrowIcon className="size-4" />
-                      </a>
-                    )}
-                  </li>
-                ))}
+              <ul className="mt-6 divide-y divide-papel/15">
+                {funciones.map((f) => {
+                  const dia = diaFuncion(f);
+                  return (
+                    <li
+                      key={f.id}
+                      className="flex items-stretch gap-5 py-5 first:pt-0 last:pb-0 sm:gap-7"
+                    >
+                      {dia ? (
+                        <div className="flex min-w-16 shrink-0 flex-col items-center justify-center border-r border-papel/15 pr-5 sm:min-w-20 sm:pr-7">
+                          <span className="afiche whitespace-nowrap text-5xl font-black text-dorado sm:text-6xl">
+                            {dia.dia}
+                          </span>
+                          <span className="kicker mt-2 whitespace-nowrap text-papel/70">
+                            {dia.mes}
+                          </span>
+                        </div>
+                      ) : null}
+                      <div className="min-w-0">
+                        <p className="afiche text-3xl font-black sm:text-[2.1rem]">
+                          {f.titulo}
+                        </p>
+                        <p className="mt-2 text-papel/80">
+                          {[dia ? null : formatFecha(f), f.lugar, f.ciudad]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                        {f.link && (
+                          <a
+                            href={f.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group/link mt-0.5 -mb-2.5 inline-flex items-center gap-2 py-2.5 font-semibold text-dorado hover:underline"
+                          >
+                            {f.linkTexto || "Entradas"}
+                            <ArrowIcon className="size-4 transition-transform group-hover/link:translate-x-1" />
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
-              <p className="mt-4 text-lg text-papel/85">
+              <p className="mt-3 text-papel/80">
                 Estamos preparando lo que viene. Seguinos en Instagram para
                 enterarte primero.
               </p>
             )}
           </div>
-          <div className="border-papel/15 lg:col-span-5 lg:border-l lg:pl-10">
-            <p className="display text-3xl">¿Querés ser parte?</p>
+          <div className="border-t border-papel/15 pt-10 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <p className="afiche text-4xl font-black">¿Querés ser parte?</p>
             <p className="mt-3 text-papel/80">
               La compañía abre audiciones para sus nuevas creaciones. Dejanos tu
               contacto y te avisamos.
             </p>
-            <a
+            <Entrada
               href={whatsappLink(
                 "¡Hola! Quiero que me avisen de las próximas audiciones de NNEA Danza Teatro.",
               )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-dorado px-5 py-2.5 text-sm font-semibold text-dorado hover:bg-dorado hover:text-cafe-hondo"
+              size="sm"
+              className="mt-6"
             >
               Avisarme de audiciones
-              <ArrowIcon className="size-4" />
-            </a>
+            </Entrada>
           </div>
         </div>
       </div>

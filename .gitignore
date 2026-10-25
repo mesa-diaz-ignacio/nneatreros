@@ -42,3 +42,6 @@ next-env.d.ts
 
 # investigación (pesada, fuera del repo)
 /research
+
+# MCPs del proyecto (tiene la API key de RapidAPI)
+.mcp.json

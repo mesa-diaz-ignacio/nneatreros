@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Probar desde el celular en la red local (http://192.168.x.x:3001): sin esto el dev server
+  // bloquea sus assets, la página no hidrata y nada con JS funciona (menú, header).
+  allowedDevOrigins: ["192.168.*.*"],
   partialPrefetching: true,
   // La página no usa metadata en streaming. Con la lista por defecto, los bots de previews
   // (WhatsApp, Facebook, Twitter…) saltean el HTML estático y fuerzan un render dinámico que

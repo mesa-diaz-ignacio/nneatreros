@@ -8,23 +8,43 @@ import { csvToRecords } from "./csv";
 export const SHEET_ID =
   process.env.SHEET_ID ?? "1F1UeYBfb7D0pCTTRXCjwYnSAbdms2bCKSUEz9aZpjcQ";
 
+// `required`: columnas sin las que la pestaña se publicaría mal en silencio (sin `activo` se
+// publican filas dadas de baja; sin `fecha` todo cae en pasados). Un grupo [a, b] acepta
+// cualquiera de esos nombres, como hacen los parsers de lib/content.ts.
+// `expected`: opcionales; si faltan solo se avisa en el log.
 export const TABS = {
   clases: {
     gid: process.env.SHEET_GID_CLASES ?? "605992978",
     minRows: 1,
-    required: ["dia", "disciplina"],
+    required: [
+      ["dia"],
+      ["disciplina"],
+      ["activo"],
+      ["hora_inicio", "inicio", "hora"],
+    ],
+    expected: ["hora_fin", "grupo", "docente", "confirmado"],
   },
   eventos: {
     gid: process.env.SHEET_GID_EVENTOS ?? "1892895341",
     minRows: 1,
-    required: ["titulo"],
+    required: [["titulo"], ["fecha"], ["activo"]],
+    expected: ["fecha_fin", "fecha_texto", "categoria", "confirmado"],
   },
   docentes: {
     gid: process.env.SHEET_GID_DOCENTES ?? "403973806",
     minRows: 1,
-    required: ["nombre"],
+    required: [["nombre"], ["activo"]],
+    expected: ["rol", "foto", "orden"],
   },
-} as const;
+} as const satisfies Record<
+  string,
+  {
+    gid: string;
+    minRows: number;
+    required: readonly (readonly string[])[];
+    expected: readonly string[];
+  }
+>;
 
 export type TabName = keyof typeof TABS;
 export const TAB_NAMES = Object.keys(TABS) as TabName[];
@@ -50,10 +70,18 @@ export async function fetchTabCsv(name: TabName): Promise<string> {
   const records = csvToRecords(text);
   if (records.length < TABS[name].minRows)
     throw new Error(`Sheet "${name}": sin filas`);
-  const missing = TABS[name].required.filter(
-    (k) => records.length > 0 && !(k in records[0]),
+  const cols = new Set(Object.keys(records[0] ?? {}));
+  const missing = TABS[name].required.filter((alts) =>
+    alts.every((k) => !cols.has(k)),
   );
   if (missing.length > 0)
-    throw new Error(`Sheet "${name}": faltan columnas ${missing.join(", ")}`);
+    throw new Error(
+      `Sheet "${name}": faltan columnas ${missing.map((a) => a.join(" o ")).join(", ")}`,
+    );
+  const opcionales = TABS[name].expected.filter((k) => !cols.has(k));
+  if (opcionales.length > 0)
+    console.warn(
+      `Sheet "${name}": faltan columnas opcionales ${opcionales.join(", ")} (¿se renombraron?)`,
+    );
   return text;
 }

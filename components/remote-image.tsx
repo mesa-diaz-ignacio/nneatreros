@@ -28,6 +28,13 @@ export function RemoteImage({
       decoding="async"
       referrerPolicy="no-referrer"
       data-broken={broken || undefined}
+      // Si falló antes de hidratar, React no vuelve a disparar onError: se mira al montar.
+      // Una lazy que todavía no empezó a bajar no tiene currentSrc: no cuenta como rota.
+      ref={(img) => {
+        if (img?.complete && img.currentSrc !== "" && img.naturalWidth === 0)
+          setBroken(true);
+      }}
+      onLoad={() => setBroken(false)}
       onError={() => setBroken(true)}
       className={`absolute inset-0 size-full ${broken ? "invisible" : ""} ${className}`}
     />

@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import {
+  Familjen_Grotesk,
+  Fraunces,
+  Sofia_Sans_Extra_Condensed,
+} from "next/font/google";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -11,8 +16,16 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+// Condensada de afiche: todos los títulos, navbar y entradas.
+const condensada = Sofia_Sans_Extra_Condensed({
+  variable: "--font-condensada",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Grotesca con remates de afiche: párrafos, kickers y botones.
+const familjen = Familjen_Grotesk({
+  variable: "--font-familjen",
   subsets: ["latin"],
   display: "swap",
 });
@@ -64,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es-AR"
       // el script inline agrega "js" antes de hidratar
       suppressHydrationWarning
-      className={`${fraunces.variable} ${inter.variable} antialiased`}
+      className={`${fraunces.variable} ${condensada.variable} ${familjen.variable} antialiased`}
     >
       <head>
         {/* Marca que hay JS antes del primer pintado: habilita las animaciones de aparición. */}
@@ -75,7 +88,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }

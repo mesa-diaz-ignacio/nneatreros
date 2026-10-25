@@ -9,7 +9,9 @@ import {
   yearOf,
 } from "@/lib/content";
 import { ArrowIcon, StarIcon } from "./icons";
+import { Segmented } from "./segmented";
 import { SmartImage } from "./smart-image";
+import { getLenis } from "./smooth-scroll";
 
 const ALL = "__all";
 const INITIAL_YEARS = 4;
@@ -46,26 +48,18 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
   return (
     <div ref={rootRef} className="scroll-mt-24">
       {categorias.length > 1 && (
-        <div className="no-scrollbar -mx-4 -mt-1.5 mb-8 flex gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:flex-wrap sm:px-0">
-          {[ALL, ...categorias].map((c) => {
-            const active = cat === c;
-            return (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setCat(c)}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? "border-dorado bg-dorado text-cafe-hondo"
-                    : "border-papel/25 text-papel hover:border-dorado"
-                }`}
-              >
-                {c === ALL ? "Todo" : CATEGORIA_LABEL[c as Categoria]}
-              </button>
-            );
-          })}
-        </div>
+        <fieldset className="mb-8 min-w-0">
+          <legend className="sr-only">Filtrar por tipo</legend>
+          <Segmented
+            tono="oscuro"
+            opciones={[ALL, ...categorias].map((c) => ({
+              value: c,
+              label: c === ALL ? "Todo" : CATEGORIA_LABEL[c as Categoria],
+            }))}
+            value={cat}
+            onChange={setCat}
+          />
+        </fieldset>
       )}
 
       <ol className="relative">
@@ -74,12 +68,12 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
             key={year}
             className="grid gap-6 border-t border-papel/15 py-10 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10"
           >
-            <p className="display text-5xl text-dorado md:sticky md:top-28 md:self-start md:text-6xl">
+            <p className="afiche text-6xl font-black text-dorado md:sticky md:top-28 md:self-start md:text-7xl">
               {year}
             </p>
-            <ol className="grid min-w-0 grid-cols-1 items-start gap-5 sm:grid-cols-2">
+            <ol className="min-w-0 divide-y divide-papel/10">
               {items.map((e) => (
-                <EventoCard key={e.id} evento={e} />
+                <EventoFila key={e.id} evento={e} />
               ))}
             </ol>
           </li>
@@ -92,7 +86,18 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
             type="button"
             onClick={() => {
               // Al colapsar, la página se acorta miles de px: sin esto el usuario cae en el footer.
-              if (expanded) rootRef.current?.scrollIntoView({ block: "start" });
+              // Con Lenis el salto va por Lenis: si no, su inercia (trackpad) lo vuelve a mover.
+              const root = rootRef.current;
+              if (expanded && root) {
+                const lenis = getLenis();
+                if (lenis)
+                  lenis.scrollTo(root, {
+                    offset: -96,
+                    immediate: true,
+                    force: true,
+                  });
+                else root.scrollIntoView({ block: "start" });
+              }
               setExpanded(!expanded);
             }}
             aria-expanded={expanded}
@@ -108,7 +113,8 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
   );
 }
 
-function EventoCard({ evento: e }: { evento: Evento }) {
+/** Una línea del programa: rótulo y fecha, el título, el logro y, si hay, la foto al costado. */
+function EventoFila({ evento: e }: { evento: Evento }) {
   const lugar = [e.lugar, e.ciudad].filter(Boolean).join(", ");
   // Si el título ya nombra la obra ("«Cachivache» en El Cubo"), no se repite abajo.
   const obra =
@@ -116,26 +122,8 @@ function EventoCard({ evento: e }: { evento: Evento }) {
       ? e.obra
       : "";
   return (
-    <li
-      className={`flex flex-col overflow-hidden rounded-2xl bg-papel/[0.06] ring-1 ring-papel/10 ${e.destacado ? "sm:col-span-2" : ""}`}
-    >
-      {e.imagen && (
-        <div
-          className={`img-frame relative ${e.destacado ? "aspect-[16/9]" : "aspect-[4/3]"}`}
-        >
-          <SmartImage
-            src={e.imagen}
-            alt={e.titulo}
-            sizes={
-              e.destacado
-                ? "(min-width: 768px) 60vw, 100vw"
-                : "(min-width: 768px) 30vw, 100vw"
-            }
-            className="object-cover"
-          />
-        </div>
-      )}
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+    <li className="grid gap-5 py-6 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_11rem] sm:gap-8">
+      <div className="min-w-0">
         <p className="kicker flex flex-wrap items-center gap-x-3 gap-y-1 text-dorado">
           <span>{CATEGORIA_LABEL[e.categoria]}</span>
           {formatFecha(e, false) && (
@@ -147,41 +135,53 @@ function EventoCard({ evento: e }: { evento: Evento }) {
             </>
           )}
         </p>
-        <h4
-          className={`mt-3 font-serif leading-tight ${e.destacado ? "text-3xl" : "text-2xl"}`}
+        <h3
+          className={`mt-3 font-serif leading-tight ${e.destacado ? "text-3xl sm:text-4xl" : "text-2xl"}`}
         >
           {e.titulo}
-        </h4>
+        </h3>
         {e.resultado && (
-          <p className="mt-3 inline-flex items-center gap-2 self-start rounded-full bg-dorado px-3 py-1 text-sm font-semibold text-cafe-hondo">
+          <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-dorado">
             <StarIcon className="size-3.5" />
             {e.resultado}
           </p>
         )}
         {(obra || lugar) && (
-          <p className="mt-3 text-sm text-papel/70">
+          <p className="mt-2 text-sm text-papel/70">
             {obra && <span className="italic">“{obra}”</span>}
             {obra && lugar && " · "}
             {lugar}
           </p>
         )}
         {e.descripcion && (
-          <p className="mt-3 text-[0.95rem] leading-relaxed text-papel/85">
+          <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-papel/85">
             {e.descripcion}
           </p>
         )}
         {e.link && (
+          // Objetivo de 44px sin mover el texto: el alto extra se reparte arriba (en lugar del
+          // mt-3) y abajo (-mb-3).
           <a
             href={e.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-auto inline-flex items-center gap-2 self-start pt-4 text-sm font-semibold text-dorado hover:underline"
+            className="group -mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-dorado hover:underline"
           >
             {e.linkTexto || "Ver más"}
-            <ArrowIcon className="size-4" />
+            <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
           </a>
         )}
       </div>
+      {e.imagen && (
+        <div className="img-frame muescas relative aspect-[16/9] overflow-hidden sm:aspect-[4/3]">
+          <SmartImage
+            src={e.imagen}
+            alt={e.titulo}
+            sizes="(min-width: 640px) 11rem, 100vw"
+            className="object-cover"
+          />
+        </div>
+      )}
     </li>
   );
 }
