@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   CATEGORIA_LABEL,
   type Categoria,
@@ -17,6 +17,7 @@ const INITIAL_YEARS = 4;
 export function Timeline({ eventos }: { eventos: Evento[] }) {
   const [cat, setCat] = useState<string>(ALL);
   const [expanded, setExpanded] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const categorias = useMemo(() => {
     const present = new Set(eventos.map((e) => e.categoria));
@@ -43,9 +44,9 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
   if (eventos.length === 0) return null;
 
   return (
-    <div>
+    <div ref={rootRef} className="scroll-mt-24">
       {categorias.length > 1 && (
-        <div className="no-scrollbar -mx-4 mb-10 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="no-scrollbar -mx-4 -mt-1.5 mb-8 flex gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:flex-wrap sm:px-0">
           {[ALL, ...categorias].map((c) => {
             const active = cat === c;
             return (
@@ -71,12 +72,12 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
         {visibles.map(({ year, items }) => (
           <li
             key={year}
-            className="grid gap-6 border-t border-papel/15 py-10 md:grid-cols-[9rem_1fr] md:gap-10"
+            className="grid gap-6 border-t border-papel/15 py-10 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10"
           >
             <p className="display text-5xl text-dorado md:sticky md:top-28 md:self-start md:text-6xl">
               {year}
             </p>
-            <ol className="grid items-start gap-5 sm:grid-cols-2">
+            <ol className="grid min-w-0 grid-cols-1 items-start gap-5 sm:grid-cols-2">
               {items.map((e) => (
                 <EventoCard key={e.id} evento={e} />
               ))}
@@ -89,7 +90,11 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
         <div className="border-t border-papel/15 pt-8 text-center">
           <button
             type="button"
-            onClick={() => setExpanded((v) => !v)}
+            onClick={() => {
+              // Al colapsar, la página se acorta miles de px: sin esto el usuario cae en el footer.
+              if (expanded) rootRef.current?.scrollIntoView({ block: "start" });
+              setExpanded(!expanded);
+            }}
             aria-expanded={expanded}
             className="rounded-full border border-dorado px-6 py-3 font-semibold text-dorado transition-colors hover:bg-dorado hover:text-cafe-hondo"
           >
@@ -116,7 +121,7 @@ function EventoCard({ evento: e }: { evento: Evento }) {
     >
       {e.imagen && (
         <div
-          className={`relative ${e.destacado ? "aspect-[16/9]" : "aspect-[4/3]"}`}
+          className={`img-frame relative ${e.destacado ? "aspect-[16/9]" : "aspect-[4/3]"}`}
         >
           <SmartImage
             src={e.imagen}

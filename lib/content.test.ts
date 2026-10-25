@@ -182,3 +182,26 @@ describe("casos de la revisión", () => {
     expect(pasados.map((e) => e.titulo)).toEqual(["A", "C", "B", "E"]);
   });
 });
+
+describe("casos del QA", () => {
+  test("ids repetidos no chocan con un id existente", () => {
+    const out = parseClases(
+      "id,dia,disciplina\ndup,lunes,A\ndup,lunes,B\ndup-2,lunes,C\n",
+    );
+    expect(new Set(out.map((c) => c.id)).size).toBe(3);
+  });
+  test("una temporada en curso sigue en próximos", () => {
+    const ev = parseEventos(
+      "titulo,fecha,fecha_fin\nTemporada,2026-10-03,2026-10-31\n",
+    );
+    expect(splitEventos(ev, "2026-10-25").proximos).toHaveLength(1);
+    expect(splitEventos(ev, "2026-11-01").pasados).toHaveLength(1);
+  });
+  test("rutas de imagen relativas o sueltas se descartan", () => {
+    expect(safeImage("foto.jpg")).toBeNull();
+    expect(safeImage("img/eventos/x.jpg")).toBeNull();
+    expect(safeImage("www.example.com/x.jpg")).toBe(
+      "https://www.example.com/x.jpg",
+    );
+  });
+});

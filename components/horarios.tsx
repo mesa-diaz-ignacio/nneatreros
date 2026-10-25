@@ -121,7 +121,7 @@ export function Horarios({ clases }: { clases: Clase[] }) {
       <div className="flex flex-col gap-4 border-y border-cafe/15 py-5 lg:flex-row lg:items-center lg:justify-between">
         <fieldset className="min-w-0">
           <legend className="kicker mb-3 text-caramelo">¿Para quién?</legend>
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          <div className="no-scrollbar -mx-4 -my-1.5 flex gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:flex-wrap sm:px-0">
             {[ALL, ...grupos].map((g) => {
               const active = grupo === g;
               return (
@@ -179,7 +179,7 @@ export function Horarios({ clases }: { clases: Clase[] }) {
             <section
               key={dia}
               aria-labelledby={`dia-${dia}`}
-              className="grid gap-4 py-8 md:grid-cols-[11rem_1fr] md:gap-8"
+              className="grid gap-4 py-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8"
             >
               <h3
                 id={`dia-${dia}`}
@@ -196,7 +196,7 @@ export function Horarios({ clases }: { clases: Clase[] }) {
                 {items.map((c) => (
                   <li
                     key={c.id}
-                    className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-2xl bg-papel p-4 ring-1 ring-cafe/10 transition-shadow hover:ring-cafe/30 sm:grid-cols-[7.5rem_1fr_auto] sm:p-5"
+                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-2xl bg-papel p-4 ring-1 ring-cafe/10 transition-shadow hover:ring-cafe/30 sm:grid-cols-[7.5rem_minmax(0,1fr)_auto] sm:p-5"
                   >
                     <p className="col-span-2 font-semibold text-caramelo tabular-nums sm:col-span-1">
                       {horario(c)}

@@ -21,7 +21,7 @@ export const TABS = {
   },
   docentes: {
     gid: process.env.SHEET_GID_DOCENTES ?? "403973806",
-    minRows: 0,
+    minRows: 1,
     required: ["nombre"],
   },
 } as const;

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { RemoteImage } from "./remote-image";
 
 type Props = {
   src: string;
@@ -33,14 +34,6 @@ export function SmartImage({
     );
   }
   return (
-    // biome-ignore lint/performance/noImgElement: URL externa cargada desde la planilla
-    <img
-      src={src}
-      alt={alt}
-      loading={priority ? "eager" : "lazy"}
-      decoding="async"
-      referrerPolicy="no-referrer"
-      className={`absolute inset-0 size-full ${className}`}
-    />
+    <RemoteImage src={src} alt={alt} eager={priority} className={className} />
   );
 }

@@ -23,7 +23,7 @@ const OBRAS = [
     key: "cuerpos",
     title: "Cuerpos",
     meta: "2026 · Concurso Internacional de Coreografía, México",
-    text: "La pieza con la que representamos a Argentina en Playa del Carmen.",
+    text: "La pieza con la que representamos a Argentina en Playa del Carmen, y ganamos.",
   },
 ] as const;
 

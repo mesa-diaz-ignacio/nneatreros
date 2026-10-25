@@ -126,11 +126,11 @@ export function Historia({ docentes }: { docentes: Docente[] }) {
             <p className="kicker text-caramelo" data-reveal>
               Dirección
             </p>
-            <div className="mt-8 grid gap-10 md:grid-cols-2">
+            <div className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-2">
               {directores.map((d, i) => (
                 <article
                   key={d.id}
-                  className="grid gap-6 sm:grid-cols-[12rem_1fr]"
+                  className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-[12rem_minmax(0,1fr)]"
                   data-reveal
                 >
                   <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-arena">

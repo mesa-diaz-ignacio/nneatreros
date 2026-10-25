@@ -74,6 +74,8 @@ export type Evento = {
   id: string;
   /** "YYYY-MM-DD" o null */
   fecha: string | null;
+  /** Último día de una temporada o evento de varios días; null si es de un solo día */
+  fechaFin: string | null;
   fechaTexto: string;
   categoria: Categoria;
   titulo: string;
@@ -206,7 +208,9 @@ export function safeImage(value: string): string | null {
   const v = value.trim();
   if (!v) return null;
   if (v.startsWith("/") && !v.startsWith("//")) return v;
-  const url = safeUrl(v);
+  // "foto.jpg" o "img/x.jpg" no son URLs: sin esto terminarían como https://foto.jpg/
+  if (!/^(https?:)?\/\/|^www\.|^drive\.google\.com/i.test(v)) return null;
+  const url = safeUrl(v.startsWith("//") ? `https:${v}` : v);
   if (!url) return null;
   const drive = url.match(
     /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/,
@@ -252,11 +256,13 @@ function slug(s: string): string {
 
 /** Garantiza ids únicos (las keys de React dependen de esto). */
 function uniqueIds<T extends { id: string }>(items: T[]): T[] {
-  const seen = new Map<string, number>();
+  const used = new Set<string>();
   return items.map((it) => {
-    const n = seen.get(it.id) ?? 0;
-    seen.set(it.id, n + 1);
-    return n === 0 ? it : { ...it, id: `${it.id}-${n + 1}` };
+    let id = it.id;
+    // "dup", "dup", "dup-2" -> "dup", "dup-2"… y el tercero no puede volver a ser "dup-2"
+    for (let n = 2; used.has(id); n++) id = `${it.id}-${n}`;
+    used.add(id);
+    return id === it.id ? it : { ...it, id };
   });
 }
 
@@ -306,9 +312,11 @@ export function parseEventos(csv: string): Evento[] {
     const titulo = r.titulo ?? "";
     if (!titulo) continue;
     const fecha = parseFecha(r.fecha ?? "");
+    const fechaFin = parseFecha(r.fecha_fin ?? r.hasta ?? "");
     out.push({
       id: slug(r.id || `${titulo}-${fecha ?? ""}`),
       fecha,
+      fechaFin: fecha && fechaFin && fechaFin > fecha ? fechaFin : null,
       fechaTexto: r.fecha_texto ?? "",
       categoria: canonicalCategoria(r.categoria ?? ""),
       titulo,
@@ -358,8 +366,9 @@ export const isDocenteBase = (d: Docente) => plain(d.rol) === "docente";
  */
 export function splitEventos(eventos: Evento[], today: string) {
   const thisYear = today.slice(0, 4);
+  // Una temporada en curso (fecha_fin >= hoy) sigue siendo "próxima".
   const isProximo = (e: Evento) =>
-    e.fecha !== null ? e.fecha >= today : yearOf(e) > thisYear;
+    e.fecha !== null ? (e.fechaFin ?? e.fecha) >= today : yearOf(e) > thisYear;
   // "9999" manda al final a los que no tienen fecha dentro de su grupo
   const asc = (e: Evento) => e.fecha ?? `${yearOf(e) || "9999"}-99`;
   const proximos = eventos

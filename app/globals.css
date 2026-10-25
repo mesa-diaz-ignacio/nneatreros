@@ -57,6 +57,8 @@ body {
   color: var(--tinta);
   font-family: var(--font-sans);
   overflow-x: clip;
+  /* Datos de la planilla: una URL o palabra eterna se corta en vez de romper el layout. */
+  overflow-wrap: anywhere;
 }
 
 ::selection {
@@ -134,6 +136,11 @@ body {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Imagen externa rota (ver components/remote-image.tsx): se oculta el marco entero. */
+.img-frame:has(> img[data-broken]) {
+  display: none;
 }
 
 /* Menú mobile abierto: el fondo no scrollea. */

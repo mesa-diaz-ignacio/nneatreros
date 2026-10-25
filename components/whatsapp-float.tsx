@@ -4,26 +4,29 @@ import { useEffect, useState } from "react";
 import { whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "./icons";
 
-/** Botón flotante: aparece después del hero (ahí ya hay un CTA) y se esconde sobre el contacto. */
+/** Botón flotante: aparece después del hero y se esconde donde ya hay CTAs de WhatsApp. */
 export function WhatsAppFloat() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const hero = document.getElementById("inicio");
-    const contacto = document.getElementById("contacto");
-    let heroVisible = true;
-    let contactoVisible = false;
-    const update = () => setVisible(!heroVisible && !contactoVisible);
+    // Zonas donde sobra o tapa: el hero y Contacto tienen su CTA y la grilla un botón por clase.
+    const zonas = ["contacto", "horarios"]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    let heroVisible = hero !== null;
+    const enZona = new Set<Element>();
+    const update = () => setVisible(!heroVisible && enZona.size === 0);
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.target === hero) heroVisible = e.isIntersecting;
-        if (e.target === contacto) contactoVisible = e.isIntersecting;
+        else if (e.isIntersecting) enZona.add(e.target);
+        else enZona.delete(e.target);
       }
       update();
     });
     if (hero) io.observe(hero);
-    else heroVisible = false;
-    if (contacto) io.observe(contacto);
+    for (const z of zonas) io.observe(z);
     update();
     return () => io.disconnect();
   }, []);

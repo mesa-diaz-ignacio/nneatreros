@@ -122,7 +122,7 @@ export function Header() {
                     onClick={() => setOpen(false)}
                     className="display flex items-baseline gap-4 py-3 text-4xl"
                   >
-                    <span className="kicker text-dorado">
+                    <span aria-hidden="true" className="kicker text-dorado">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {item.label}
