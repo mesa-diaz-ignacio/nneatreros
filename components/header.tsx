@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NAV, SITE, whatsappLink } from "@/lib/site";
+import { Enlace } from "./enlace";
 import { Entrada } from "./entrada";
 import { CloseIcon, LogoIcon } from "./icons";
 import { getLenis } from "./smooth-scroll";
@@ -15,21 +15,11 @@ const LINEA_HEADER = 32;
 /** Respaldo por si no llega el animationend al cerrar el menú (un poco más que la animación). */
 const CIERRE_MS = 600;
 
-/** En la home las anclas van como <a> plano: <Link> hace preventDefault y Lenis no se entera del clic. */
-function Enlace(props: React.ComponentProps<"a"> & { href: string }) {
-  const enHome = usePathname() === "/";
-  return enHome && props.href.startsWith("#") ? (
-    <a {...props} />
-  ) : (
-    <Link {...props} />
-  );
-}
-
 export function Header() {
   const pathname = usePathname();
   const enHome = pathname === "/";
   const [solid, setSolid] = useState(false);
-  // Si detrás del header hay una sección oscura (section.on-dark): decide el tono.
+  // Si detrás del header hay una sección oscura (section.on-dark o el footer): decide el tono.
   const [oscuro, setOscuro] = useState(true);
   const [open, setOpen] = useState(false);
   const [activo, setActivo] = useState<string | null>(null);
@@ -38,7 +28,9 @@ export function Header() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: las secciones cambian con la ruta
   useEffect(() => {
-    const oscuras = Array.from(document.querySelectorAll("section.on-dark"));
+    const oscuras = Array.from(
+      document.querySelectorAll("section.on-dark, footer.on-dark"),
+    );
     let frame = 0;
     const medir = () => {
       frame = 0;
@@ -88,9 +80,6 @@ export function Header() {
     return () => io.disconnect();
   }, [enHome]);
 
-  // Fuera de la home, las anclas apuntan a "/#seccion"; en la home quedan "#seccion" para el scroll suave.
-  const hrefDe = (href: string) =>
-    href.startsWith("#") && !enHome ? `/${href}` : href;
   const esActivo = (href: string) =>
     href.startsWith("#") ? activo === href : pathname.startsWith(href);
 
@@ -184,7 +173,7 @@ export function Header() {
                 )}
                 <li>
                   <Enlace
-                    href={hrefDe(item.href)}
+                    href={item.href}
                     aria-current={
                       esActivo(item.href)
                         ? item.href.startsWith("#")
@@ -266,7 +255,7 @@ export function Header() {
               {NAV.map((item, i) => (
                 <li key={item.href} className="border-b border-papel/15">
                   <Enlace
-                    href={hrefDe(item.href)}
+                    href={item.href}
                     aria-current={
                       !item.href.startsWith("#") && esActivo(item.href)
                         ? "page"

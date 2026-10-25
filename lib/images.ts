@@ -102,6 +102,13 @@ export const ALBUM_HISTORIA: FotoAlbum[] = [
     ratio: 1,
   },
   {
+    src: "/img/historia/got-talent-2023-sillas.jpg",
+    alt: "El elenco trepado a una pila de sillas de madera en la audición de Got Talent Argentina 2023, en Telefe",
+    year: "2023",
+    lugar: "Got Talent Argentina",
+    ratio: 4 / 3,
+  },
+  {
     src: "/img/historia/estadio-moron-2024-banderas.jpg",
     alt: "Cientos de bailarines con telas celestes y blancas en el estadio de Deportivo Morón, 2024",
     year: "2024",

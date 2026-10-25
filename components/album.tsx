@@ -16,7 +16,8 @@ const PARALLAX_MQ =
 
 /*
   Lugar de cada polaroid en desktop, en el mismo orden que el álbum: hacen un arco que arranca
-  arriba a la izquierda, cruza por arriba del titular y baja por la derecha. El texto va más abajo
+  arriba a la izquierda y cruza por arriba del titular hasta la esquina derecha; abajo, a los
+  costados del texto, Got Talent (la más grande) y Compañía NNEA. El texto va más abajo
   (lg:pt-[13rem]), así las fotos lo rodean sin pisarlo.
   `giro`: inclinación en reposo. `speed`: cuántos px se corre en todo el recorrido del scroll.
 */
@@ -29,9 +30,11 @@ const LUGARES = [
   { className: "lg:top-[11%] lg:left-[15%] lg:w-[16%]", giro: 12, speed: -20 },
   { className: "lg:top-[2%] lg:left-[33%] lg:w-[14%]", giro: -5, speed: -50 },
   { className: "lg:top-[5%] lg:left-[50%] lg:w-[12.5%]", giro: 6, speed: -30 },
+  // Got Talent 2023: la más grande, abajo a la izquierda, espejando a la última.
+  { className: "lg:top-[60%] lg:left-[1%] lg:w-[19%]", giro: -4, speed: 50 },
   { className: "lg:top-[2%] lg:left-[67%] lg:w-[12%]", giro: -7, speed: -45 },
-  { className: "lg:top-[28%] lg:left-[84%] lg:w-[14%]", giro: 8, speed: -20 },
-  { className: "lg:top-[67%] lg:left-[78%] lg:w-[12%]", giro: -6, speed: 40 },
+  { className: "lg:top-[6%] lg:left-[83%] lg:w-[13%]", giro: 8, speed: -20 },
+  { className: "lg:top-[57%] lg:left-[80%] lg:w-[15%]", giro: -6, speed: 40 },
 ];
 
 /**

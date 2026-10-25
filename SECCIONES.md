@@ -64,12 +64,12 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 ## 2. Una familia que se mueve desde 2007
 
 - [x] **Lista** (fecha: 2026-10-25)
-- [x] **Nuestra historia (intro): lista** (fecha: 2026-10-25). `components/album.tsx`: titular y texto centrados con siete fotos de 2017 a 2026 flotando alrededor (parallax en desktop, tira horizontal en mobile). No tocar sin consultar.
+- [x] **Nuestra historia (intro): lista** (fecha: 2026-10-25). `components/album.tsx`: titular y texto centrados con ocho fotos de 2017 a 2026 flotando alrededor (parallax en desktop, tira horizontal en mobile). No tocar sin consultar.
 - [x] **El camino (línea de tiempo): lista** (fecha: 2026-10-25). `components/capitulos.tsx`: 2007 a 2026, recorrido horizontal con el scroll y barra de progreso en desktop, grilla en mobile. No tocar sin consultar.
 - [x] **Dirección: lista** (fecha: 2026-10-25). `components/direccion.tsx`: kicker y «Natividad & Natanael» en grande, foto de los dos a la izquierda con el alto de la columna de fichas y cañón de luz al pasar por cada ficha. No tocar sin consultar.
 
 **Contenido:**
-- Intro (`components/album.tsx`): "Nuestra historia", titular y texto centrados con siete fotos de 2017 a 2026 flotando alrededor (parallax en desktop, tira horizontal en mobile).
+- Intro (`components/album.tsx`): "Nuestra historia", titular y texto centrados con ocho fotos de 2017 a 2026 flotando alrededor (parallax en desktop, tira horizontal en mobile).
 - Línea de tiempo (`components/capitulos.tsx`): 2007, 2018, 2020, 2022, 2023, 2024 y 2026. En desktop se recorre en horizontal con el scroll; en mobile es una grilla.
 - Dirección (`components/direccion.tsx`): los docentes con rol "Dirección" de la planilla, con la foto de los dos, retrato, disciplinas, bio e Instagram.
 
@@ -80,6 +80,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-10-25 15:00 | (sin commitear) Álbum: se suma Got Talent Argentina 2023 (`public/img/historia/got-talent-2023-sillas.jpg`, recorte del poster del video sin zócalos ni logos) como la polaroid más grande, abajo a la izquierda en desktop; en la tira de mobile va después de Dance World Cup. Para no dejar hueco a la derecha, Cosquín cierra el arco de arriba en la esquina derecha y Compañía NNEA baja a la derecha, más grande, espejando a Got Talent. |
 | 2026-10-25 14:35 | (sin commitear) Línea de tiempo: el modo horizontal lo prende el JS (sin JS queda la grilla completa), `overflow-clip`, aire simétrico abajo, al rotar a mitad del recorrido vuelve al inicio del bloque. Álbum: ninguna polaroid pasa el borde en 1024 y `sizes` por foto. |
 | 2026-10-25 14:08 | (sin commitear) Sección cerrada: intro, línea de tiempo y Dirección aprobadas. |
 | 2026-10-25 13:55 | (sin commitear) «Dirección» aprobada. |
