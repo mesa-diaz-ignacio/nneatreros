@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
  * Video de fondo mudo en loop. Elige versión vertical u horizontal según la pantalla,
  * no reproduce con "reducir movimiento" ni con ahorro de datos (queda el póster),
  * y se pausa cuando sale de pantalla para no gastar batería.
+ * El estado del botón sale de los eventos del <video>: si el navegador rechaza play()
+ * (iOS en ahorro de energía) o se remonta al rotar, la etiqueta no miente.
  */
 export function HeroVideo({
   posterDesktop,
@@ -15,9 +17,10 @@ export function HeroVideo({
   posterMobile: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const userPaused = useRef(false);
   const [variant, setVariant] = useState<"desktop" | "mobile" | null>(null);
   const [allowed, setAllowed] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const portrait = window.matchMedia("(max-aspect-ratio: 4/5)");
@@ -41,9 +44,8 @@ export function HeroVideo({
   useEffect(() => {
     const video = ref.current;
     if (!video || !variant || !allowed) return;
-    video.load();
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !video.dataset.userPaused)
+      if (entry.isIntersecting && !userPaused.current)
         video.play().catch(() => {});
       else video.pause();
     });
@@ -55,19 +57,19 @@ export function HeroVideo({
     const video = ref.current;
     if (!video) return;
     if (video.paused) {
-      delete video.dataset.userPaused;
+      userPaused.current = false;
       video.play().catch(() => {});
-      setPaused(false);
     } else {
-      video.dataset.userPaused = "1";
+      userPaused.current = true;
       video.pause();
-      setPaused(true);
     }
   };
 
+  const showVideo = variant !== null && allowed;
+
   return (
     <>
-      {/* Póster como imagen real: se ve antes de que hidrate y si el video no carga. */}
+      {/* Póster como imagen real: es el LCP, se ve antes de hidratar y si el video no carga. */}
       <picture>
         <source media="(max-aspect-ratio: 4/5)" srcSet={posterMobile} />
         <img
@@ -77,31 +79,30 @@ export function HeroVideo({
           fetchPriority="high"
         />
       </picture>
-      {variant && allowed && (
+      {showVideo && (
         <video
           key={variant}
           ref={ref}
           className="absolute inset-0 size-full object-cover"
+          src={`/video/hero-${variant}.mp4`}
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           poster={variant === "mobile" ? posterMobile : posterDesktop}
           aria-hidden="true"
           tabIndex={-1}
-        >
-          <source src={`/video/hero-${variant}.webm`} type="video/webm" />
-          <source src={`/video/hero-${variant}.mp4`} type="video/mp4" />
-        </video>
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
       )}
-      {variant && allowed && (
+      {showVideo && (
         <button
           type="button"
           onClick={toggle}
           className="absolute top-20 right-4 z-10 rounded-full border border-papel/40 bg-black/30 px-3 py-1.5 text-xs font-medium text-papel backdrop-blur hover:bg-black/50 sm:right-6 lg:top-24 lg:right-10"
-          aria-pressed={paused}
         >
-          {paused ? "Reproducir video" : "Pausar video"}
+          {playing ? "Pausar video" : "Reproducir video"}
         </button>
       )}
     </>

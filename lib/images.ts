@@ -1,4 +1,4 @@
-// Fotos fijas de las secciones. Detalle de origen y crédito de cada una en public/img/manifest.json.
+// Fotos fijas de las secciones. Origen y crédito de cada una en data/media-manifest.json y data/media-credits.json.
 
 export type Img = { src: string; alt: string; credit?: string };
 

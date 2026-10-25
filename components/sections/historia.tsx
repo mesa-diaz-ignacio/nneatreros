@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { type Docente, isDireccion } from "@/lib/content";
+import { type Docente, isDireccion, isDocenteBase } from "@/lib/content";
 import { IMG } from "@/lib/images";
 import { instagramUrl } from "@/lib/site";
 import { InstagramIcon } from "../icons";
@@ -213,7 +213,7 @@ export function Historia({ docentes }: { docentes: Docente[] }) {
                       {d.nombre}
                     </p>
                     <p className="mt-0.5 truncate text-sm text-tinta-suave">
-                      {[d.disciplinas, d.rol !== "Docente" ? d.rol : ""]
+                      {[d.disciplinas, !isDocenteBase(d) ? d.rol : ""]
                         .filter(Boolean)
                         .join(" · ")}
                     </p>

@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // La página no usa metadata en streaming. Con la lista por defecto, los bots de previews
+  // (WhatsApp, Facebook, Twitter…) saltean el HTML estático y fuerzan un render dinámico que
+  // vuelve a pedir la planilla: lento, y con la planilla caída, un 500 sin preview del link.
+  // Una regex que no matchea nada hace que reciban el mismo HTML cacheado que cualquier visitante.
+  htmlLimitedBots: /(?!)/,
   cacheLife: {
     // Contenido de la Google Sheet: se revisa cada hora. `expire` largo para que, si la
     // planilla falla, se siga sirviendo la última versión buena en vez de una página de error.

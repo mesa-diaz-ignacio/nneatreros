@@ -150,3 +150,35 @@ test("todayAR usa la zona horaria de Argentina", () => {
   // 02:00 UTC del 26/10 son las 23:00 del 25/10 en Buenos Aires
   expect(todayAR(new Date("2026-10-26T02:00:00Z"))).toBe("2026-10-25");
 });
+
+describe("casos de la revisión", () => {
+  test("varios días en una celda generan una clase por día", () => {
+    const out = parseClases(
+      "id,dia,hora_inicio,disciplina\njazz,Martes y jueves,18,Jazz\nx,lun/mié,10,Telas\nmal,lunes y feriado,10,Nada\n",
+    );
+    expect(out.map((c) => `${c.id}:${c.dia}`)).toEqual([
+      "x-lunes:lunes",
+      "jazz-martes:martes",
+      "x-miercoles:miercoles",
+      "jazz-jueves:jueves",
+    ]);
+  });
+  test("hora sin separador y fecha-hora como la exporta Sheets", () => {
+    expect(parseHora("1830")).toBe("18:30");
+    expect(parseHora("930")).toBe("09:30");
+    expect(parseFecha("20/12/2026 18:00:00")).toBe("2026-12-20");
+  });
+  test("urls sin dominio e instagram de posts", () => {
+    expect(safeUrl("instagram")).toBeNull();
+    expect(parseInstagram("instagram.com/p/XYZ")).toBeNull();
+    expect(parseInstagram("https://www.instagram.com/reel/abc/")).toBeNull();
+  });
+  test("eventos sin fecha exacta: años agrupados y futuros a próximos", () => {
+    const eventos = parseEventos(
+      "titulo,fecha,fecha_texto\nA,2026-01-10,\nB,2019-05-01,\nC,,Verano 2026\nD,,Febrero 2027\nE,,\n",
+    );
+    const { proximos, pasados } = splitEventos(eventos, "2026-10-25");
+    expect(proximos.map((e) => e.titulo)).toEqual(["D"]);
+    expect(pasados.map((e) => e.titulo)).toEqual(["A", "C", "B", "E"]);
+  });
+});

@@ -15,7 +15,14 @@ import { PHOTO_CREDITS } from "@/lib/images";
 import { instagramUrl, SITE } from "@/lib/site";
 
 export default async function Home() {
-  const { clases, eventos, docentes, today } = await getContent();
+  const { clases, eventos, docentes, today, source } = await getContent();
+  // Fuera del scope cacheado para que el aviso salga en el log del build/deploy.
+  const fromSeed = Object.entries(source).filter(([, s]) => s === "seed");
+  if (fromSeed.length > 0) {
+    console.warn(
+      `⚠ [contenido] Sin acceso a la Google Sheet para: ${fromSeed.map(([n]) => n).join(", ")}. Se publicó con data/seed/ (correr "bun run seed:pull" para actualizarlo).`,
+    );
+  }
   const { proximos, pasados } = splitEventos(eventos, today);
   const funciones = proximos.filter((e) => e.categoria === "obra");
   const otrosProximos = proximos.filter((e) => e.categoria !== "obra");
@@ -29,7 +36,7 @@ export default async function Home() {
         Saltar al contenido
       </a>
       <Header />
-      <main id="contenido">
+      <main id="contenido" tabIndex={-1} className="outline-none">
         <Hero />
         <Historia docentes={docentes} />
         <Clases clases={clases} />
@@ -97,22 +104,25 @@ function JsonLd({
         acceptedAnswer: { "@type": "Answer", text: f.a },
       })),
     },
-    ...proximos.map((e) => ({
-      "@context": "https://schema.org",
-      "@type": e.categoria === "obra" ? "TheaterEvent" : "DanceEvent",
-      name: e.titulo,
-      startDate: e.fecha,
-      eventStatus: "https://schema.org/EventScheduled",
-      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-      location: {
-        "@type": "Place",
-        name: e.lugar || e.ciudad || "A confirmar",
-        address: e.ciudad || undefined,
-      },
-      ...(e.link ? { url: e.link } : {}),
-      performer: { "@type": "PerformingGroup", name: SITE.name },
-      organizer: { "@type": "Organization", name: SITE.name, url: SITE.url },
-    })),
+    // Solo eventos con fecha exacta y confirmados: Google exige startDate y penaliza datos falsos.
+    ...proximos
+      .filter((e) => e.fecha && e.confirmado)
+      .map((e) => ({
+        "@context": "https://schema.org",
+        "@type": e.categoria === "obra" ? "TheaterEvent" : "DanceEvent",
+        name: e.titulo,
+        startDate: e.fecha,
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: {
+          "@type": "Place",
+          name: e.lugar || e.ciudad || "A confirmar",
+          address: e.ciudad || undefined,
+        },
+        ...(e.link ? { url: e.link } : {}),
+        performer: { "@type": "PerformingGroup", name: SITE.name },
+        organizer: { "@type": "Organization", name: SITE.name, url: SITE.url },
+      })),
   ];
   return (
     <script

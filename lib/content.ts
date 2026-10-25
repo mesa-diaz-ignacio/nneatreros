@@ -117,17 +117,27 @@ export function parseBool(
 export function parseDia(value: string): Dia | null {
   const v = plain(value);
   if (v.length < 2) return null;
-  // "mi" sería ambiguo con nada, pero "ma"/"mi" sí distinguen martes/miércoles
+  // con 2 letras ya se distinguen "ma"(rtes) y "mi"(ércoles)
   return (
     DIAS.find((d) => d.startsWith(v.slice(0, Math.min(v.length, 3)))) ?? null
   );
 }
 
-/** "18", "18:00", "18.30", "18 hs", "18:00:00", "6:30 pm" -> "HH:MM" */
+/** "Martes y jueves", "lun/mié", "lunes, miércoles" -> varios días. Vacío si alguno no se entiende. */
+export function parseDias(value: string): Dia[] {
+  const parts = value
+    .split(/\s*(?:,|\/|;|\+|&|\by\b|\be\b)\s*/i)
+    .filter((p) => p.trim() !== "");
+  const dias = parts.map(parseDia);
+  if (dias.length === 0 || dias.some((d) => d === null)) return [];
+  return [...new Set(dias as Dia[])];
+}
+
+/** "18", "18:00", "18.30", "1830", "18 hs", "18:00:00", "6:30 pm" -> "HH:MM" */
 export function parseHora(value: string): string | null {
   const v = value.trim().toLowerCase();
   const m = v.match(
-    /^(\d{1,2})(?:[:.h](\d{2}))?(?::\d{2})?\s*(am|pm|a\.\s?m\.|p\.\s?m\.)?\s*(hs?|horas?)?\.?$/,
+    /^(\d{1,2})(?:[:.h]?(\d{2}))?(?::\d{2})?\s*(am|pm|a\.\s?m\.|p\.\s?m\.)?\s*(hs?|horas?)?\.?$/,
   );
   if (!m) return null;
   let h = Number(m[1]);
@@ -139,7 +149,7 @@ export function parseHora(value: string): string | null {
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 
-/** "2026-12-20", "20/12/2026", "20-12-26", "2026-12-20 0:00:00" -> "YYYY-MM-DD" */
+/** "2026-12-20", "20/12/2026", "20-12-26", "20/12/2026 18:00:00" -> "YYYY-MM-DD" */
 export function parseFecha(value: string): string | null {
   const v = value.trim();
   let y: number;
@@ -149,7 +159,10 @@ export function parseFecha(value: string): string | null {
   if (m) {
     [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   } else {
-    m = v.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/);
+    // Sheets exporta las celdas fecha-hora como "20/12/2026 18:00:00"
+    m = v.match(
+      /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/,
+    );
     if (!m) return null;
     [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
     if (y < 100) y += 2000;
@@ -208,19 +221,28 @@ export function safeUrl(value: string): string | null {
   if (!v) return null;
   try {
     const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
-    return u.protocol === "https:" || u.protocol === "http:"
-      ? u.toString()
-      : null;
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    return u.hostname.includes(".") ? u.toString() : null;
   } catch {
     return null;
   }
 }
+
+const INSTAGRAM_RESERVED = new Set([
+  "p",
+  "reel",
+  "reels",
+  "stories",
+  "explore",
+  "tv",
+]);
 
 export function parseInstagram(value: string): string | null {
   const v = value.trim();
   if (!v) return null;
   const fromUrl = v.match(/instagram\.com\/([\w.]+)/i);
   const handle = (fromUrl ? fromUrl[1] : v).replace(/^@/, "");
+  if (INSTAGRAM_RESERVED.has(handle.toLowerCase())) return null;
   return /^[\w.]{1,30}$/.test(handle) ? handle : null;
 }
 
@@ -242,25 +264,28 @@ export function parseClases(csv: string): Clase[] {
   const out: Clase[] = [];
   for (const r of csvToRecords(csv)) {
     if (!parseBool(r.activo, true)) continue;
-    const dia = parseDia(r.dia ?? "");
+    const dias = parseDias(r.dia ?? "");
     const disciplina = r.disciplina ?? "";
-    if (!dia || !disciplina) continue;
+    if (dias.length === 0 || !disciplina) continue;
     const inicio = parseHora(r.hora_inicio ?? r.inicio ?? r.hora ?? "");
     const fin = parseHora(r.hora_fin ?? r.fin ?? "");
-    out.push({
-      id: slug(r.id || `${disciplina}-${dia}-${inicio ?? ""}`),
-      dia,
-      inicio,
-      // un fin anterior al inicio es un error de carga: se muestra solo el inicio
-      fin: inicio && fin && fin > inicio ? fin : null,
-      disciplina,
-      grupo: canonicalGrupo(r.grupo ?? ""),
-      edades: r.edades ?? r.edad ?? "",
-      docente: r.docente ?? r.profe ?? "",
-      nivel: r.nivel ?? "",
-      descripcion: r.descripcion ?? "",
-      confirmado: parseBool(r.confirmado, true),
-    });
+    for (const dia of dias)
+      out.push({
+        id: slug(
+          `${r.id || `${disciplina}-${inicio ?? ""}`}${dias.length > 1 || !r.id ? `-${dia}` : ""}`,
+        ),
+        dia,
+        inicio,
+        // un fin anterior al inicio es un error de carga: se muestra solo el inicio
+        fin: inicio && fin && fin > inicio ? fin : null,
+        disciplina,
+        grupo: canonicalGrupo(r.grupo ?? ""),
+        edades: r.edades ?? r.edad ?? "",
+        docente: r.docente ?? r.profe ?? "",
+        nivel: r.nivel ?? "",
+        descripcion: r.descripcion ?? "",
+        confirmado: parseBool(r.confirmado, true),
+      });
   }
   return uniqueIds(sortClases(out));
 }
@@ -324,15 +349,29 @@ export function parseDocentes(csv: string): Docente[] {
 }
 
 export const isDireccion = (d: Docente) => plain(d.rol).startsWith("direc");
+export const isDocenteBase = (d: Docente) => plain(d.rol) === "docente";
 
-/** Próximos (desde hoy, ascendente) y pasados (descendente; sin fecha al final). */
+/**
+ * Próximos (desde hoy, ascendente) y pasados (por año descendente, después por fecha).
+ * Sin fecha exacta: si fecha_texto trae un año posterior al actual va a próximos ("Febrero 2027");
+ * si no, a pasados dentro de su año. Sin año en ningún lado: al final de pasados.
+ */
 export function splitEventos(eventos: Evento[], today: string) {
+  const thisYear = today.slice(0, 4);
+  const isProximo = (e: Evento) =>
+    e.fecha !== null ? e.fecha >= today : yearOf(e) > thisYear;
+  // "9999" manda al final a los que no tienen fecha dentro de su grupo
+  const asc = (e: Evento) => e.fecha ?? `${yearOf(e) || "9999"}-99`;
   const proximos = eventos
-    .filter((e) => e.fecha !== null && e.fecha >= today)
-    .sort((a, b) => (a.fecha ?? "").localeCompare(b.fecha ?? ""));
+    .filter(isProximo)
+    .sort((a, b) => asc(a).localeCompare(asc(b)));
   const pasados = eventos
-    .filter((e) => e.fecha === null || e.fecha < today)
-    .sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""));
+    .filter((e) => !isProximo(e))
+    .sort(
+      (a, b) =>
+        (yearOf(b) || "0000").localeCompare(yearOf(a) || "0000") ||
+        (b.fecha ?? "").localeCompare(a.fecha ?? ""),
+    );
   return { proximos, pasados };
 }
 

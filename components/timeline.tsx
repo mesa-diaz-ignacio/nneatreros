@@ -29,14 +29,13 @@ export function Timeline({ eventos }: { eventos: Evento[] }) {
     cat === ALL ? eventos : eventos.filter((e) => e.categoria === cat);
 
   const porAnio = useMemo(() => {
-    const groups: { year: string; items: Evento[] }[] = [];
+    // Map: un solo grupo por año aunque los eventos lleguen desordenados (keys únicas).
+    const groups = new Map<string, Evento[]>();
     for (const e of filtrados) {
       const year = yearOf(e) || "Otros";
-      const last = groups.at(-1);
-      if (last?.year === year) last.items.push(e);
-      else groups.push({ year, items: [e] });
+      groups.set(year, [...(groups.get(year) ?? []), e]);
     }
-    return groups;
+    return [...groups].map(([year, items]) => ({ year, items }));
   }, [filtrados]);
 
   const visibles = expanded ? porAnio : porAnio.slice(0, INITIAL_YEARS);
@@ -134,10 +133,14 @@ function EventoCard({ evento: e }: { evento: Evento }) {
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="kicker flex flex-wrap items-center gap-x-3 gap-y-1 text-dorado">
           <span>{CATEGORIA_LABEL[e.categoria]}</span>
-          <span aria-hidden="true" className="text-papel/30">
-            /
-          </span>
-          <span className="text-papel/70">{formatFecha(e, false)}</span>
+          {formatFecha(e, false) && (
+            <>
+              <span aria-hidden="true" className="text-papel/30">
+                /
+              </span>
+              <span className="text-papel/70">{formatFecha(e, false)}</span>
+            </>
+          )}
         </p>
         <h4
           className={`mt-3 font-serif leading-tight ${e.destacado ? "text-3xl" : "text-2xl"}`}

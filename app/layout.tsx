@@ -62,6 +62,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-AR"
+      // el script inline agrega "js" antes de hidratar
+      suppressHydrationWarning
       className={`${fraunces.variable} ${inter.variable} antialiased`}
     >
       <head>

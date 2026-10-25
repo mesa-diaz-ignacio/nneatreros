@@ -50,8 +50,15 @@ export function Horarios({ clases }: { clases: Clase[] }) {
   const selectId = useId();
 
   useEffect(() => {
-    const idx = new Date().getDay(); // 0 = domingo
-    setHoy(DIAS[(idx + 6) % 7]);
+    // El "hoy" del estudio, no el del visitante (alguien de afuera mirando los horarios).
+    const weekday = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Argentina/Buenos_Aires",
+      weekday: "short",
+    }).format(new Date());
+    const idx = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(
+      weekday,
+    );
+    if (idx >= 0) setHoy(DIAS[(idx + 6) % 7]);
   }, []);
 
   const grupos = useMemo(() => {
