@@ -8,7 +8,6 @@ import { Entrada } from "./entrada";
 import { CloseIcon, LogoIcon } from "./icons";
 import { getLenis } from "./smooth-scroll";
 
-const TRIAL_MSG = "¡Hola! Quiero reservar una clase de prueba en NNeatreros.";
 const CONTACTO_MSG = "¡Hola! Quiero hacer una consulta en NNeatreros.";
 
 /** Altura (en px desde arriba) donde se mira qué sección queda detrás del header. */
@@ -292,12 +291,11 @@ export function Header() {
             {SITE.address.locality}
           </p>
           <Entrada
-            href={whatsappLink(TRIAL_MSG)}
+            href={whatsappLink(CONTACTO_MSG)}
             size="lg"
-            detalle="Escribinos por WhatsApp"
             className="w-full"
           >
-            Reservá tu clase de prueba
+            Contactanos
           </Entrada>
         </div>
       </dialog>
