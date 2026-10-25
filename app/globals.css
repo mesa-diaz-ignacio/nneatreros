@@ -438,6 +438,11 @@ html:has(dialog[open]) {
 .menu .linea > span {
   animation-delay: calc(var(--i, 0) * 70ms + 0.15s);
 }
+/* Con line-height 0.84 la virgulilla de la Ñ sobresale arriba y el clip la cortaba. */
+.menu .linea {
+  padding-top: 0.2em;
+  margin-top: -0.2em;
+}
 
 details > summary {
   list-style: none;
