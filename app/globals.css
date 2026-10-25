@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/*
+  Paleta de marca: dorado #bb9457, café #432818, caramelo #99582a.
+  Contraste: caramelo y café pasan AA sobre crema; el dorado solo va sobre café
+  o en elementos grandes/decorativos (sobre crema no llega a 3:1).
+*/
+:root {
+  --dorado: #bb9457;
+  --cafe: #432818;
+  --caramelo: #99582a;
+  --crema: #f5ede1;
+  --papel: #fbf7f1;
+  --arena: #e9dcc8;
+  --tinta: #2b190e;
+  --tinta-suave: #5e4636;
+  --cafe-hondo: #2e1b10;
+}
+
+@theme inline {
+  --color-dorado: var(--dorado);
+  --color-cafe: var(--cafe);
+  --color-caramelo: var(--caramelo);
+  --color-crema: var(--crema);
+  --color-papel: var(--papel);
+  --color-arena: var(--arena);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-cafe-hondo: var(--cafe-hondo);
+  --font-serif: var(--font-fraunces), "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* biome-ignore-start lint/complexity/noImportantStyles: tiene que ganarle a cualquier transición de componente */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: fin */
+}
+
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--dorado);
+  color: var(--cafe-hondo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--caramelo);
+  outline-offset: 3px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--dorado);
+}
+
+/* Grano de papel muy sutil para el tono editorial */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .26 0 0 0 0 .16 0 0 0 0 .09 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.kicker {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-variation-settings:
+    "SOFT" 50,
+    "WONK" 1;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* Aparición al hacer scroll (la activa components/reveal.tsx). Sin JS el contenido se ve igual. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

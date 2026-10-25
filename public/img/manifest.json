@@ -1,0 +1,402 @@
+[
+  {
+    "src": "/img/historia/muestra-2017-escenario.jpg",
+    "section": "historia",
+    "width": 720,
+    "height": 480,
+    "alt": "Integrantes del estudio en una muestra de 2017, en escena con vestuario gris sobre un escenario oscuro",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2017-09-06_BYt6V65gfWk.jpg",
+    "date": "2017-09-06"
+  },
+  {
+    "src": "/img/historia/muestra-2018-grupo-bajo-tela.jpg",
+    "section": "historia",
+    "width": 720,
+    "height": 480,
+    "alt": "Niños y jóvenes del estudio agrupados bajo una tela azul durante la Muestra 2018",
+    "credit": "@fyoperas",
+    "sourceFile": "research/instagram/media/2018-06-24_BkaeLAtnQxc.jpg",
+    "date": "2018-06-24"
+  },
+  {
+    "src": "/img/historia/muestra-2019-escena-violeta.jpg",
+    "section": "historia",
+    "width": 720,
+    "height": 480,
+    "alt": "Escena de la muestra de 2019 con niñas y niños de rodillas y brazos en alto bajo luz violeta",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2019-05-01_Bw7VqIzHv41.jpg",
+    "date": "2019-05-01"
+  },
+  {
+    "src": "/img/historia/urge-dance-world-cup-2023.jpg",
+    "section": "historia",
+    "width": 1080,
+    "height": 1080,
+    "alt": "Elenco de Urge sobre sillas de madera apiladas en el escenario del Dance World Cup Latin America, 2023",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2023-10-05_Cx_2BdGsLYM_1.webp",
+    "date": "2023-10-05"
+  },
+  {
+    "src": "/img/historia/estadio-moron-2024-banderas.jpg",
+    "section": "historia",
+    "width": 1065,
+    "height": 1065,
+    "alt": "Cientos de bailarines con telas celestes y blancas en el escenario del estadio de Deportivo Morón, 2024",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2024-06-26_C8sg55YMMpd_1.webp",
+    "date": "2024-06-26"
+  },
+  {
+    "src": "/img/historia/cosquin-2026-equipo-plaza.jpg",
+    "section": "historia",
+    "width": 1080,
+    "height": 1440,
+    "alt": "El grupo completo posando con remeras blancas y rojas frente al cartel de la plaza Próspero Molina, en Cosquín, 2026",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2026-01-25_DT8n3LekkOi.webp",
+    "date": "2026-01-25"
+  },
+  {
+    "src": "/img/historia/equipo-nnea-2026.jpg",
+    "section": "historia",
+    "width": 1080,
+    "height": 1350,
+    "alt": "Foto de equipo de la compañía NNEA en 2026, con bailarines y directores frente a una pared antigua",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2026-07-14_DawOZUnRGcv.jpg",
+    "date": "2026-07-14"
+  },
+  {
+    "src": "/img/historia/directores-figueroa-viltes.jpg",
+    "section": "historia",
+    "width": 1080,
+    "height": 1082,
+    "alt": "Natividad Figueroa y Natanael Viltes, directores del estudio, bailando descalzos entre los árboles",
+    "credit": "@maguimedina",
+    "sourceFile": "research/instagram/media/2023-11-03_CzMYsnsLEIn.webp",
+    "date": "2023-11-03"
+  },
+  {
+    "src": "/img/compania/cachivache-elenco-sillon-rojo.jpg",
+    "section": "compania",
+    "width": 1920,
+    "height": 1280,
+    "alt": "Elenco de Cachivache posando junto a un sillón rojo, un teléfono antiguo y un vestido amarillo frente a una pared descascarada",
+    "credit": "Moviendo Cultura",
+    "sourceFile": "research/press/media/moviendocultura_prensa57.jpg",
+    "date": "2026-09-28"
+  },
+  {
+    "src": "/img/compania/cachivache-cuerpos-apilados.jpg",
+    "section": "compania",
+    "width": 1920,
+    "height": 1280,
+    "alt": "Cuerpos entrelazados sobre un sillón rojo y una alfombra, en una imagen de prensa de Cachivache",
+    "credit": "Moviendo Cultura",
+    "sourceFile": "research/press/media/moviendocultura_prensa26.jpg",
+    "date": "2026-09-28"
+  },
+  {
+    "src": "/img/compania/cachivache-sillon-rojo.jpg",
+    "section": "compania",
+    "width": 1024,
+    "height": 683,
+    "alt": "Intérpretes de Cachivache reunidos alrededor de un sillón rojo bajo luz cálida",
+    "credit": "Camila Martinez Nassif / Vive Click",
+    "sourceFile": "research/press/media/viveclick_2866.jpg",
+    "date": "2026-10-05"
+  },
+  {
+    "src": "/img/compania/cachivache-luz-azul.jpg",
+    "section": "compania",
+    "width": 1024,
+    "height": 683,
+    "alt": "Intérprete de pie bajo un haz de luz azul junto a una mesa de madera, en Cachivache",
+    "credit": "Camila Martinez Nassif / Vive Click",
+    "sourceFile": "research/press/media/viveclick_2878.jpg",
+    "date": "2026-10-05"
+  },
+  {
+    "src": "/img/compania/cachivache-estructura-suspendida.jpg",
+    "section": "compania",
+    "width": 1024,
+    "height": 683,
+    "alt": "Elenco de Cachivache mirando hacia arriba bajo una estructura suspendida con luz violeta",
+    "credit": "Camila Martinez Nassif / Vive Click",
+    "sourceFile": "research/press/media/viveclick_2898.jpeg",
+    "date": "2026-10-05"
+  },
+  {
+    "src": "/img/compania/cachivache-elenco-amarillo.jpg",
+    "section": "compania",
+    "width": 1024,
+    "height": 683,
+    "alt": "Elenco de Cachivache con ropa de tonos amarillos y naranjas agrupado en el centro del escenario",
+    "credit": "Camila Martinez Nassif / Vive Click",
+    "sourceFile": "research/press/media/viveclick_3028.jpg",
+    "date": "2026-10-05"
+  },
+  {
+    "src": "/img/compania/vestigio-bailarina-bultos.jpg",
+    "section": "compania",
+    "width": 1080,
+    "height": 720,
+    "alt": "Bailarina de Vestigio con pollera y gesto dramático entre bultos de tela sobre el escenario",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2025-10-03_DPWaBmNjnAW_1.webp",
+    "date": "2025-10-03"
+  },
+  {
+    "src": "/img/compania/vestigio-ronda-folclorica.jpg",
+    "section": "compania",
+    "width": 1080,
+    "height": 720,
+    "alt": "Elenco de Vestigio en una ronda con polleras y ropa de inspiración folclórica, en el Teatro Luxor",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2025-10-03_DPWaBmNjnAW_4.webp",
+    "date": "2025-10-03"
+  },
+  {
+    "src": "/img/clases/clase-ballet-folklorico-ensayo.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 1280,
+    "alt": "Alumnas con polleras largas ensayando en el salón del estudio durante una clase de ballet folklórico",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DWCF53VDoUH_30.2.jpg",
+    "date": "2026-03-18"
+  },
+  {
+    "src": "/img/clases/clase-docente-y-grupo.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 1280,
+    "alt": "Docente marcando el paso al frente de un grupo numeroso de alumnos en el salón del estudio",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DWEZkBGDtHf_11.0.jpg",
+    "date": "2026-03-19"
+  },
+  {
+    "src": "/img/clases/clase-barra-ballet.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 1280,
+    "alt": "Alumnas junto a la barra del salón durante una clase de danza clásica, una de ellas con la pierna en retiré",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DWW0yCZEju__14.2.jpg",
+    "date": "2026-03-26"
+  },
+  {
+    "src": "/img/clases/clase-kids-juego-con-pelota.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 1280,
+    "alt": "Niña en cuclillas sosteniendo una pelota amarilla durante una clase infantil de movimiento",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DWerF2UEkW7_62.4.jpg",
+    "date": "2026-03-29"
+  },
+  {
+    "src": "/img/clases/clase-ballet-infantil-barra.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 1280,
+    "alt": "Niñas con mallas y pollerines rosas junto a la barra del salón, en una clase de ballet infantil",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DeRXTxkyEX-_7.1.jpg",
+    "date": "2026-10-09"
+  },
+  {
+    "src": "/img/clases/clase-contemporaneo-sala.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 1280,
+    "alt": "Dos alumnas trabajando en el piso del salón frente a la pared con el logo del estudio",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DY1F4SnOmfC_3.0.jpg",
+    "date": "2026-05-27"
+  },
+  {
+    "src": "/img/clases/clase-kids-estocada.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 1280,
+    "alt": "Niña con remera a rayas en una posición de estocada durante una clase del estudio",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DY4x4baup2G_2.1.jpg",
+    "date": "2026-05-28"
+  },
+  {
+    "src": "/img/clases/acro-telas-aerea.jpg",
+    "section": "clases",
+    "width": 720,
+    "height": 900,
+    "alt": "Alumna de acrobacia en telas colgada boca abajo con mallas rojas sobre telas azules",
+    "credit": "@fyoperas",
+    "sourceFile": "research/instagram/media/2018-06-24_Bkae8q2nppQ.jpg",
+    "date": "2018-06-24"
+  },
+  {
+    "src": "/img/formacion/formacion-entrenamiento-previo.jpg",
+    "section": "formacion",
+    "width": 720,
+    "height": 1280,
+    "alt": "Adolescente arrodillada con los brazos en alto durante el entrenamiento previo a la clase, rodeada de otros alumnos",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DWMipifkhWc_12.8.jpg",
+    "date": "2026-03-22"
+  },
+  {
+    "src": "/img/formacion/formacion-investigacion-movimiento.jpg",
+    "section": "formacion",
+    "width": 720,
+    "height": 1280,
+    "alt": "Dos intérpretes trabajando con una pelota amarilla en una clase de investigación del movimiento",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DWXWXjhkouq_22.2.jpg",
+    "date": "2026-03-26"
+  },
+  {
+    "src": "/img/formacion/formacion-trabajo-en-pareja.jpg",
+    "section": "formacion",
+    "width": 720,
+    "height": 1280,
+    "alt": "Pareja de bailarines abrazados con una tela marrón en un ejercicio de escucha y contacto",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DZYT-zfStNR_93.7.jpg",
+    "date": "2026-06-09"
+  },
+  {
+    "src": "/img/formacion/formacion-patada-alta-en-sala.jpg",
+    "section": "formacion",
+    "width": 720,
+    "height": 1280,
+    "alt": "Bailarín lanzando una patada alta en el salón mientras otros alumnos ensayan al fondo",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DZnSaNtS5fi_33.5.jpg",
+    "date": "2026-06-15"
+  },
+  {
+    "src": "/img/hero/vestigio-ronda-pollera.jpg",
+    "section": "hero",
+    "width": 1080,
+    "height": 720,
+    "alt": "Elenco de Vestigio girando con polleras amplias en un movimiento colectivo sobre el escenario",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2025-10-03_DPWaBmNjnAW_2.webp",
+    "date": "2025-10-03"
+  },
+  {
+    "src": "/img/hero/cachivache-saltos-mexico.jpg",
+    "section": "hero",
+    "width": 1080,
+    "height": 720,
+    "alt": "Intérpretes de Cachivache suspendidos en saltos sobre un escenario con luz azulada, en la gira por México",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/instagram/media/2026-04-18_DXSNEWhEUz7_3.jpg",
+    "date": "2026-04-18"
+  },
+  {
+    "src": "/img/hero/sesion-estudio-salto-escoba.jpg",
+    "section": "hero",
+    "width": 1080,
+    "height": 1346,
+    "alt": "Bailarina en pleno salto con una escoba sobre un fondo ocre, en una sesión de fotos de estudio",
+    "credit": "@fyoperas",
+    "sourceFile": "research/instagram/media/2024-11-23_DCuRBuexSwA_2.jpg",
+    "date": "2024-11-23"
+  },
+  {
+    "src": "/img/contacto/estudio-barra-ballet.jpg",
+    "section": "contacto",
+    "width": 720,
+    "height": 1280,
+    "alt": "Barra de ballet de madera en el salón del estudio, con pies de niñas en zapatillas rosas sobre el piso de parquet",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DY4x4baup2G_10.3.jpg",
+    "date": "2026-05-28"
+  },
+  {
+    "src": "/img/contacto/estudio-salon-ensayo.jpg",
+    "section": "contacto",
+    "width": 720,
+    "height": 1280,
+    "alt": "Salón luminoso del estudio con piso de parquet donde un grupo ensaya con canastos en las manos",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "../../../../private/tmp/claude-501/-Users-nacho-Desktop/f877f35a-22f6-483b-bbb7-09c429c57f3e/scratchpad/media/vf3/DWZEPSHDlxm_20.8.jpg",
+    "date": "2026-03-27"
+  },
+  {
+    "src": "/video/hero-desktop.mp4",
+    "section": "hero",
+    "type": "video/mp4",
+    "width": 1280,
+    "height": 720,
+    "duration": 14.67,
+    "alt": "Montaje de 15 segundos sin audio, versión escritorio: fragmentos de Cachivache, Urge, Vestigio y la presentación en el Estadio Vélez, en bucle",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "instagram reels DVW9Fatkj7S (Cachivache, teaser 2026-03-01) + CxOJNjsr5gq (Urge, Got Talent 2023-09-15) + DRx1eGPjXx2 (Vestigio, Pre Cosquín 2025-12-02) + DSlgZdfDHtF (Vélez con Milo J, 2025-12-23)",
+    "date": "2026-03-01"
+  },
+  {
+    "src": "/video/hero-desktop.webm",
+    "section": "hero",
+    "type": "video/webm",
+    "width": 1280,
+    "height": 720,
+    "duration": 14.67,
+    "alt": "Montaje de 15 segundos sin audio, versión escritorio: fragmentos de Cachivache, Urge, Vestigio y la presentación en el Estadio Vélez, en bucle",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "instagram reels DVW9Fatkj7S (Cachivache, teaser 2026-03-01) + CxOJNjsr5gq (Urge, Got Talent 2023-09-15) + DRx1eGPjXx2 (Vestigio, Pre Cosquín 2025-12-02) + DSlgZdfDHtF (Vélez con Milo J, 2025-12-23)",
+    "date": "2026-03-01"
+  },
+  {
+    "src": "/video/hero-desktop-poster.jpg",
+    "section": "hero",
+    "type": "image/jpeg",
+    "width": 1280,
+    "height": 720,
+    "alt": "Primer cuadro del video del hero, versión escritorio: elenco de Cachivache apilado sobre un sillón rojo",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "instagram reel DVW9Fatkj7S",
+    "date": "2026-03-01"
+  },
+  {
+    "src": "/video/hero-mobile.mp4",
+    "section": "hero",
+    "type": "video/mp4",
+    "width": 720,
+    "height": 1280,
+    "duration": 14.67,
+    "alt": "Montaje de 15 segundos sin audio, versión móvil: fragmentos de Cachivache, Urge, Vestigio y la presentación en el Estadio Vélez, en bucle",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "instagram reels DVW9Fatkj7S (Cachivache, teaser 2026-03-01) + CxOJNjsr5gq (Urge, Got Talent 2023-09-15) + DRx1eGPjXx2 (Vestigio, Pre Cosquín 2025-12-02) + DSlgZdfDHtF (Vélez con Milo J, 2025-12-23)",
+    "date": "2026-03-01"
+  },
+  {
+    "src": "/video/hero-mobile.webm",
+    "section": "hero",
+    "type": "video/webm",
+    "width": 720,
+    "height": 1280,
+    "duration": 14.67,
+    "alt": "Montaje de 15 segundos sin audio, versión móvil: fragmentos de Cachivache, Urge, Vestigio y la presentación en el Estadio Vélez, en bucle",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "instagram reels DVW9Fatkj7S (Cachivache, teaser 2026-03-01) + CxOJNjsr5gq (Urge, Got Talent 2023-09-15) + DRx1eGPjXx2 (Vestigio, Pre Cosquín 2025-12-02) + DSlgZdfDHtF (Vélez con Milo J, 2025-12-23)",
+    "date": "2026-03-01"
+  },
+  {
+    "src": "/video/hero-mobile-poster.jpg",
+    "section": "hero",
+    "type": "image/jpeg",
+    "width": 720,
+    "height": 1280,
+    "alt": "Primer cuadro del video del hero, versión móvil: elenco de Cachivache apilado sobre un sillón rojo",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "instagram reel DVW9Fatkj7S",
+    "date": "2026-03-01"
+  }
+]

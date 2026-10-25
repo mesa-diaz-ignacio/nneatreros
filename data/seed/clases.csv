@@ -1,0 +1,33 @@
+id,dia,hora_inicio,hora_fin,disciplina,grupo,edades,docente,nivel,descripcion,activo,confirmado
+upa-jueves,jueves,18:00,20:00,"UPA: danza jazz, teatro, danzas urbanas e investigación del movimiento",Kids,Infancias (consultar edad),,Todos los niveles,"Un universo para pequeños artistas: bailás, actuás y creás, con montaje escénico en diciembre.",SI,SI
+pequenos-universos-jueves,jueves,17:00,19:30,"Pequeños Universos: danza, teatro, canto e improvisación",Preteens,8 a 16 años,,Inicial,Tu puerta de entrada a NNeatreros 2027: tres meses para descubrir tu lenguaje y animarte a crear en escena.,SI,SI
+fabrica-creativa-viernes,viernes,17:45,19:45,"Fábrica Creativa (juego, movimiento y creatividad)",Babys,3 a 7 años,,Todos los niveles,"Cada viernes una misión nueva para crear personajes, inventar historias y moverse con libertad, sin pantallas.",SI,SI
+comedia-musical-lunes,lunes,17:45,21:00,Comedia musical + montaje,Todos,Consultar,,Todos los niveles,"Cantás, bailás y actuás mientras construimos juntos una obra de comedia musical.",SI,SI
+comedia-musical-jueves,jueves,17:45,21:00,Comedia musical + montaje,Todos,Consultar,,Todos los niveles,"Segundo encuentro semanal del taller de comedia musical: canto, danza, teatro y montaje escénico.",SI,SI
+teatro-kids-miercoles,miercoles,17:30,20:30,Teatro,Kids,7 a 12 años,,Todos los niveles,"Entrenamiento actoral, voz y armado de obra para que los más chicos se animen a jugar en escena.",SI,SI
+teatro-kids-sabado,sabado,11:00,13:30,Teatro,Kids,7 a 12 años,,Todos los niveles,"El programa de teatro kids también los sábados: juego, expresión y confianza para subirse al escenario.",SI,SI
+teatro-juvenil-adulto-miercoles,miercoles,18:30,21:30,Teatro,Adultos,Juvenil y adulto,,Todos los niveles,"Entrenamiento actoral, técnica vocal y montaje para que formes parte del elenco de nuestra próxima obra.",SI,SI
+teatro-juvenil-adulto-sabado,sabado,12:30,14:30,Teatro,Adultos,Juvenil y adulto,,Todos los niveles,"El programa de teatro juvenil y adulto en su turno de sábado, con muestra al cierre del año.",SI,SI
+contemporaneo-viernes,viernes,18:00,19:30,Contemporáneo,Todos,Consultar,Nahuel Delgado,Principiante/Intermedio,"Una clase para explorar el piso, el peso y la respiración y encontrar tu propia forma de moverte.",SI,SI
+street-kids-lunes,lunes,17:30,18:30,Street dance (ritmos urbanos),Kids,Kids,Benjamín González,Todos los niveles,"Coreos llenas de energía, hip hop y mucha onda para que los chicos se diviertan bailando.",SI,SI
+street-kids-jueves,jueves,17:30,18:30,Street dance (ritmos urbanos),Kids,Kids,Benjamín González,Todos los niveles,"Segundo día de street kids para sumar técnica, estilo y confianza.",SI,SI
+street-teens-lunes,lunes,16:15,17:30,Street dance (ritmos urbanos),Teens,Teens,Benjamín González,Todos los niveles,"Hip hop, breaking, popping y locking en coreografías desafiantes para expresarte a tu manera.",SI,SI
+street-teens-jueves,jueves,19:45,21:00,Street dance (ritmos urbanos),Teens,Teens,Benjamín González,Todos los niveles,"El turno de jueves de street teens, para pulir técnica y estilo en grupo.",SI,SI
+folclore-martes,martes,18:00,19:30,Folclore,Todos,Niños y adultos,Silvano Verón y Mariana Michel,Todos los niveles,"Bailás nuestras danzas tradicionales en un ambiente cálido, conectando con las raíces.",SI,SI
+folclore-viernes,viernes,18:00,19:30,Folclore,Todos,Niños y adultos,Silvano Verón y Mariana Michel,Todos los niveles,"Segundo encuentro semanal de folclore argentino, con oportunidades para bailar en eventos.",SI,SI
+contemporaneo-kids-infantil-b-jueves,jueves,14:30,15:50,Contemporáneo,Kids,Infantil B,,Infantil B,"Movimientos que cuentan historias: cuerpitos que sienten, crean y se expresan.",SI,SI
+contemporaneo-preteens-1-jueves,jueves,16:10,17:30,Contemporáneo,Preteens,Preteens,,Preteens 1,"Contemporáneo para preteens, donde bailar también es imaginar.",SI,SI
+contemporaneo-preteens-2-jueves,jueves,19:15,20:15,Contemporáneo,Preteens,Preteens,,Preteens 2,Segundo grupo de contemporáneo preteens para seguir explorando el movimiento.,SI,SI
+acrobacia-piso-kids-lunes,lunes,17:45,19:15,Acrobacia en piso,Kids,Kids,Marcos Garay (Marko),Todos los niveles,"Saltos, rolidos y destrezas para ganar fuerza y confianza mientras te divertís.",SI,SI
+acrobacia-piso-adultos-lunes,lunes,19:15,20:45,Acrobacia en piso,Adultos,Adultos,Marcos Garay (Marko),Todos los niveles,"Acrobacia de piso para adultos: técnica, fuerza y conciencia corporal a tu ritmo.",SI,SI
+jazz-preteens,martes,14:30,15:50,Jazz,Preteens,Preteens,,Preteens,"Pasos, risas y mucha energía para bailar a lo grande en jazz.",SI,NO
+jazz-infantil-b,martes,16:10,17:30,Jazz,Kids,Infantil B,,Infantil B,"Jazz para los más chicos con mucha energía, técnica y juego.",SI,NO
+jazz-contemporaneo-adultos,lunes,20:00,21:30,Jazz contemporáneo,Adultos,Jóvenes y adultos,Natanael Viltes,Intermedio/Avanzado,"El lenguaje insignia del estudio: técnica, expresión y fluidez para que tu danza diga algo.",SI,NO
+jazz-contemporaneo-teens,miercoles,18:00,19:30,Jazz contemporáneo,Teens,13 años en adelante,,Todos los niveles,"Jazz contemporáneo para teens: técnica, interpretación y montaje en equipo.",SI,NO
+iem-interpretes-en-movimiento,miercoles,16:00,18:00,I.E.M. Intérpretes en Movimiento (danza teatro),Adultos,Jóvenes y adultos,Natividad Figueroa,Todos los niveles,"Investigación del movimiento, teatro físico y composición para encontrar tu forma única de bailar.",SI,NO
+acrobacia-telas-kids,lunes,18:00,19:00,Acrobacia en telas,Kids,Kids,,Todos los niveles,"Fuerza, flexibilidad y confianza en las alturas, con juego y mucho cuidado.",SI,NO
+acrobacia-telas-teens,sabado,10:00,11:30,Acrobacia en telas,Teens,Teens,,Todos los niveles,"Telas para teens: figuras, caídas y secuencias para sumar versatilidad a tu danza.",SI,NO
+danza-clasica-kids-intermedio,martes,19:00,20:00,Danza clásica,Kids,Infantil,Luciana Santa Cruz,Intermedio,"La base técnica que ordena el cuerpo: alineación, en dehors y musicalidad, con mucha paciencia.",SI,NO
+danza-clasica-kids-inicial,miercoles,17:40,18:40,Danza clásica,Kids,Infantil,Luciana Santa Cruz,Inicial,Primeros pasos de ballet para que los chicos conozcan su cuerpo jugando.,SI,NO
+danza-baby-jardin,martes,18:00,19:00,Danza baby / Jardín de la danza,Babys,3 a 5 años,,Inicial,"Un primer encuentro con la danza a través del juego, la música y la imaginación.",SI,NO
+danza-baby-jardin-jueves,jueves,18:00,19:00,Danza baby / Jardín de la danza,Babys,3 a 5 años,,Inicial,"Segundo día de jardín de la danza para que los más peques se muevan, jueguen y creen.",SI,NO
