@@ -54,6 +54,26 @@ export function ArrowIcon(props: IconProps) {
   );
 }
 
+export function ArrowUpIcon(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      <path
+        d="M12 19V5M6 11l6-6 6 6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function PinIcon(props: IconProps) {
   return (
     <svg

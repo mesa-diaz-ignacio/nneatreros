@@ -3,7 +3,7 @@ import { instagramUrl, NAV, SITE, whatsappLink } from "@/lib/site";
 import { Enlace } from "../enlace";
 import { Entrada } from "../entrada";
 import {
-  ArrowIcon,
+  ArrowUpIcon,
   InstagramIcon,
   LogoIcon,
   PinIcon,
@@ -111,7 +111,7 @@ export function Footer() {
             className="-my-2 inline-flex min-h-11 items-center gap-2 self-start text-base text-papel transition-colors hover:text-dorado sm:self-auto"
           >
             Volver arriba
-            <ArrowIcon className="size-4 -rotate-90" />
+            <ArrowUpIcon className="size-4" />
           </a>
         </div>
       </div>
