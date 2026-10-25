@@ -14,21 +14,21 @@ import {
 // La planilla tiene que estar compartida como "Cualquier persona con el enlace: lector".
 // Se lee cada pestaña por su gid con el export CSV, que devuelve los valores tal como se ven.
 const SHEET_ID =
-  process.env.SHEET_ID ?? "1M80yARqLtaQqGPgcnnD5q9utHCll7Wr3-mZhiUPlxNs";
+  process.env.SHEET_ID ?? "1F1UeYBfb7D0pCTTRXCjwYnSAbdms2bCKSUEz9aZpjcQ";
 
 const TABS = {
   clases: {
-    gid: process.env.SHEET_GID_CLASES ?? "0",
+    gid: process.env.SHEET_GID_CLASES ?? "605992978",
     parse: parseClases,
     minRows: 1,
   },
   eventos: {
-    gid: process.env.SHEET_GID_EVENTOS ?? "1",
+    gid: process.env.SHEET_GID_EVENTOS ?? "1892895341",
     parse: parseEventos,
     minRows: 1,
   },
   docentes: {
-    gid: process.env.SHEET_GID_DOCENTES ?? "2",
+    gid: process.env.SHEET_GID_DOCENTES ?? "403973806",
     parse: parseDocentes,
     minRows: 0,
   },
