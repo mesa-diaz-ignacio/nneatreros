@@ -52,6 +52,7 @@ export const metadata: Metadata = {
     "comedia musical",
     "NNeatreros",
     "NNEA Danza Teatro",
+    "Martín Fierro de la Danza",
   ],
   alternates: { canonical: "/" },
   openGraph: {

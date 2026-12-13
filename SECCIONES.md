@@ -56,6 +56,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 | Fecha y hora | Cambio |
 |---|---|
 | 2026-12-13 15:58 | Arriba del titular, un link «Martín Fierro de Oro de la Danza 2026 ↓» (kicker dorado, entra con la animación de líneas) que baja a `#oro`. |
+| 2026-12-13 15:55 | Metadatos del sitio (`SITE.description` en `lib/site.ts`, la usan el `<meta name="description">`, Open Graph, Twitter y el JSON-LD de la home): se acorta a 152 caracteres y suma el Martín Fierro de Oro de la Danza 2026 («Estudio de danza, teatro y acrobacia en Morón, ganador del Martín Fierro de Oro de la Danza 2026. Clases para chicos, adolescentes y adultos desde 2007.»). En `app/layout.tsx` se agrega la palabra clave «Martín Fierro de la Danza». |
 | 2026-10-25 14:35 | (sin commitear) El corte del video vertical/horizontal pasa a `(orientation: portrait)` (en 1024×1366 caía en el borde según la barra de Safari). Sin botón de pausa. |
 | 2026-10-25 14:00 | (sin commitear) Sección cerrada: Hero aprobado. |
 | 2026-10-25 04:05 | (sin commitear) La entrada pasa de "Clase de prueba" a "Contactanos", con mensaje de WhatsApp de consulta general. |
@@ -253,6 +254,18 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 | Fecha y hora | Cambio |
 |---|---|
 | 2026-10-25 14:06 | (sin commitear) Sección cerrada: Footer aprobado. |
+
+---
+
+## Todo el sitio (metadatos, SEO y medición)
+
+Lo que no es de una sección: `app/layout.tsx`, `lib/seo.ts`, `app/not-found.tsx`, `app/sitemap.ts`, `app/manifest.ts` y la medición de `components/aviso-cookies.tsx`.
+
+**Cambios:**
+
+| Fecha y hora | Cambio |
+|---|---|
+| 2026-12-13 16:47 | `SITE.description` suma «baile» (se busca unas 7 veces más que «danza»): «…Clases de baile, telas y teatro para chicos, adolescentes y adultos desde 2007.». |
 
 ---
 
