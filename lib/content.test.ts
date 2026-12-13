@@ -300,8 +300,8 @@ describe("edge cases de la capa de datos", () => {
 });
 
 test("siteUrl tolera vacío, sin protocolo y barra final", () => {
-  expect(siteUrl("")).toBe("https://nneatreros.vercel.app");
-  expect(siteUrl(undefined)).toBe("https://nneatreros.vercel.app");
+  expect(siteUrl("")).toBe("https://nneatreros.site");
+  expect(siteUrl(undefined)).toBe("https://nneatreros.site");
   expect(siteUrl("nneatreros.com.ar")).toBe("https://nneatreros.com.ar");
   expect(siteUrl("https://nneatreros.com.ar/")).toBe(
     "https://nneatreros.com.ar",

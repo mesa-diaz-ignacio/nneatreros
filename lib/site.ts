@@ -1,6 +1,6 @@
 // Datos fijos del estudio. Lo que cambia seguido (clases, eventos, equipo) vive en la Google Sheet.
 
-const DEFAULT_URL = "https://nneatreros.vercel.app";
+const DEFAULT_URL = "https://nneatreros.site";
 
 /** Origen del sitio, siempre válido para new URL(): sin barra final y con https:// si falta. */
 export function siteUrl(raw: string | undefined): string {
