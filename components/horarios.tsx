@@ -126,10 +126,13 @@ export function Horarios({ clases }: { clases: Clase[] }) {
       ? preferido
       : (dias.find((d) => conteo.has(d)) ?? null);
 
-  const delDia = useMemo(
-    () => visibles.filter((c) => c.dia === diaActivo),
-    [visibles, diaActivo],
-  );
+  const porDia = useMemo(() => {
+    const map = new Map<Dia, Clase[]>();
+    for (const c of visibles) map.set(c.dia, [...(map.get(c.dia) ?? []), c]);
+    return map;
+  }, [visibles]);
+
+  const delDia = (diaActivo && porDia.get(diaActivo)) || [];
 
   const hayAConfirmar = delDia.some((c) => !c.confirmado || !c.inicio);
 
@@ -270,63 +273,81 @@ export function Horarios({ clases }: { clases: Clase[] }) {
             )}
           </fieldset>
 
-          <section aria-labelledby="dia-activo" className="mt-8">
-            <h4 id="dia-activo" className="kicker text-tinta-suave">
-              {DIA_LABEL[diaActivo]}
-              {hoy === diaActivo && " (hoy)"} / {delDia.length}{" "}
-              {delDia.length === 1 ? "clase" : "clases"}
-            </h4>
-            <ul
-              // La key reinicia la entrada escalonada de las filas en cada cambio de día o filtro.
-              key={`${diaActivo}-${grupo}-${disciplinaActiva}`}
-              className="mt-3 divide-y divide-cafe/15 border-y border-cafe/15"
-            >
-              {delDia.map((c, i) => (
-                <li
-                  key={c.id}
-                  className="fila-entra group grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 py-5 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:py-6"
-                  style={{ "--i": i } as CSSProperties}
+          {/* Todos los días van en el HTML (los buscadores no tocan las pestañas): el activo se ve y
+              los demás quedan con `hidden`. Los días sin clases con el filtro elegido no se pintan. */}
+          {dias.map((d) => {
+            const lista = d === diaActivo ? delDia : porDia.get(d);
+            if (!lista?.length) return null;
+            const activo = d === diaActivo;
+            return (
+              <section
+                key={d}
+                hidden={!activo}
+                aria-labelledby={`${selectId}-dia-${d}`}
+                className="mt-8"
+              >
+                <h4
+                  id={`${selectId}-dia-${d}`}
+                  className="kicker text-tinta-suave"
                 >
-                  <p className="tabular-nums">
-                    <span className="afiche block text-[clamp(2.1rem,4vw,3.25rem)] font-black text-caramelo">
-                      {c.inicio || "—"}
-                    </span>
-                    <span className="mt-1 block text-xs text-tinta-suave">
-                      {!c.inicio
-                        ? "Hora a confirmar"
-                        : c.fin
-                          ? `hasta ${c.fin}`
-                          : null}
-                      {c.inicio && !c.confirmado && (
-                        <span className="block">a confirmar</span>
-                      )}
-                    </span>
-                  </p>
-                  <div className="min-w-0">
-                    <p className="font-serif text-lg leading-snug text-balance transition-colors group-hover:text-caramelo sm:text-2xl">
-                      {c.disciplina}
-                    </p>
-                    <p className="mt-1 text-sm text-tinta-suave">
-                      {claseMeta(c)}
-                    </p>
-                  </div>
-                  {/* El mismo CTA que la navbar; en mobile baja debajo del nombre de la clase. */}
-                  <Entrada
-                    href={whatsappLink(claseMessage(c))}
-                    size="sm"
-                    tono="cafe"
-                    className="col-start-2 mt-4 justify-self-start sm:col-start-auto sm:mt-0"
-                  >
-                    Contactanos
-                    <span className="sr-only">
-                      {" "}
-                      por {c.disciplina} del {DIA_LABEL[c.dia]}
-                    </span>
-                  </Entrada>
-                </li>
-              ))}
-            </ul>
-          </section>
+                  {DIA_LABEL[d]}
+                  {hoy === d && " (hoy)"} / {lista.length}{" "}
+                  {lista.length === 1 ? "clase" : "clases"}
+                </h4>
+                <ul
+                  // La key reinicia la entrada escalonada de las filas en cada cambio de filtro;
+                  // al cambiar de día la reinicia la clase fila-entra, que solo lleva el día visible.
+                  key={`${grupo}-${disciplinaActiva}`}
+                  className="mt-3 divide-y divide-cafe/15 border-y border-cafe/15"
+                >
+                  {lista.map((c, i) => (
+                    <li
+                      key={c.id}
+                      className={`${activo ? "fila-entra " : ""}group grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-4 py-5 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:py-6`}
+                      style={{ "--i": i } as CSSProperties}
+                    >
+                      <p className="tabular-nums">
+                        <span className="afiche block text-[clamp(2.1rem,4vw,3.25rem)] font-black text-caramelo">
+                          {c.inicio || "—"}
+                        </span>
+                        <span className="mt-1 block text-xs text-tinta-suave">
+                          {!c.inicio
+                            ? "Hora a confirmar"
+                            : c.fin
+                              ? `hasta ${c.fin}`
+                              : null}
+                          {c.inicio && !c.confirmado && (
+                            <span className="block">a confirmar</span>
+                          )}
+                        </span>
+                      </p>
+                      <div className="min-w-0">
+                        <p className="font-serif text-lg leading-snug text-balance transition-colors group-hover:text-caramelo sm:text-2xl">
+                          {c.disciplina}
+                        </p>
+                        <p className="mt-1 text-sm text-tinta-suave">
+                          {claseMeta(c)}
+                        </p>
+                      </div>
+                      {/* El mismo CTA que la navbar; en mobile baja debajo del nombre de la clase. */}
+                      <Entrada
+                        href={whatsappLink(claseMessage(c))}
+                        size="sm"
+                        tono="cafe"
+                        className="col-start-2 mt-4 justify-self-start sm:col-start-auto sm:mt-0"
+                      >
+                        Contactanos
+                        <span className="sr-only">
+                          {" "}
+                          por {c.disciplina} del {DIA_LABEL[c.dia]}
+                        </span>
+                      </Entrada>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       )}
 

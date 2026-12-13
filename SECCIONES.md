@@ -135,6 +135,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 16:29 | SEO (Ola 1, `research/seo/auditoria.md` 1.2 y 1.10): la grilla de Horarios pinta todos los días en el HTML; el día elegido se ve y los demás quedan con `hidden` (antes solo existía el día activo y Google veía 7 de las 32 clases). Mismo aspecto y mismos controles; la entrada escalonada de las filas sigue solo en el día visible. Cada «Contactanos» de la grilla lleva `data-disciplina`, `data-grupo` y `data-dia`, que viajan en el evento `contactar` de GA4 (`Entrada` ahora reenvía los `data-*`). |
 | 2026-10-25 14:35 | (sin commitear) Revisión tablet: desplegable cierra con `pointerdown` afuera (iOS no dispara click en zonas no interactivas) y al rotar; segmentado y desplegable con 44px táctiles en `pointer-coarse`; fade en el borde del segmentado si desborda; cards de Formación con `min-h`; link de Preludio a 44px. |
 | 2026-10-25 13:50 | (sin commitear) En la grilla, el botón «Probar» de cada clase pasa a ser la entrada «Contactanos» de la navbar (`Entrada` sm, tono café), con el mismo mensaje de WhatsApp por clase. En mobile baja debajo del nombre de la clase. |
 | 2026-10-25 13:17 | (sin commitear) Sección cerrada: Formación y Horarios aprobadas. |
