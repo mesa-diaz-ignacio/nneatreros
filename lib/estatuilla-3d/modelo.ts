@@ -1,9 +1,7 @@
 import {
   BoxGeometry,
-  BufferAttribute,
   BufferGeometry,
   CanvasTexture,
-  DataTexture,
   ExtrudeGeometry,
   Float32BufferAttribute,
   Group,
@@ -14,7 +12,6 @@ import {
   Matrix4,
   Mesh,
   MeshPhysicalMaterial,
-  NoColorSpace,
   Quaternion,
   RepeatWrapping,
   Shape,
@@ -268,6 +265,15 @@ function poner<T extends BufferGeometry>(
   return g;
 }
 
+/** Caja para piezas chicas: la textura de relieve la cruza a su escala, no entera en cada cara. */
+function caja(ancho: number, alto: number, fondo: number): BufferGeometry {
+  const g = new BoxGeometry(ancho, alto, fondo);
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(i, uv.getX(i) * ancho * 0.6, uv.getY(i) * alto * 0.6);
+  return g;
+}
+
 /** Deja solo posición, normal y uv, sin índice, para poder fundir piezas de distinto origen. */
 function normalizar(g: BufferGeometry): BufferGeometry {
   const n = g.index ? g.toNonIndexed() : g;
@@ -286,47 +292,35 @@ function normalizar(g: BufferGeometry): BufferGeometry {
 const TORSO: P2[] = [
   [1, -0.5],
   [1, 0.4],
-  [0.8, 0.9],
-  [0.42, 1],
+  [0.8, 0.86],
+  [0.42, 0.97],
   [0.3, 1],
-  [0.05, 1],
-  [-0.2, 1],
-  [-0.5, 1],
-  [-0.8, 0.9],
+  [0.05, 0.92],
+  [-0.2, 1.03],
+  [-0.5, 0.93],
+  [-0.8, 0.84],
   [-1, 0.4],
   [-1, -0.5],
-  [-0.6, -1],
-  [0, -1],
-  [0.6, -1],
+  [-0.6, -0.9],
+  [0, -1.04],
+  [0.6, -0.9],
 ];
 // Chiripá: los mismos vértices, con el frente quebrado en paños.
 const PANOS: P2[] = [
   [1, -0.5],
   [1, 0.42],
   [0.74, 0.78],
-  [0.45, 1],
+  [0.45, 1.02],
   [0.3, 0.72],
-  [0.06, 1.04],
-  [-0.2, 0.78],
-  [-0.5, 1],
+  [0.06, 1.06],
+  [-0.2, 0.74],
+  [-0.5, 1.02],
   [-0.8, 0.84],
   [-1, 0.4],
   [-1, -0.5],
-  [-0.6, -0.96],
-  [0, -0.84],
-  [0.6, -1],
-];
-const CABEZA: P2[] = [
-  [1, -0.35],
-  [1, 0.35],
-  [0.7, 0.85],
-  [0.3, 1],
-  [-0.3, 1],
-  [-0.7, 0.85],
-  [-1, 0.35],
-  [-1, -0.35],
-  [-0.6, -1],
-  [0.6, -1],
+  [-0.6, -0.86],
+  [0, -1.04],
+  [0.6, -0.9],
 ];
 
 // Cortes del cuerpo: y = (523 - fila de la foto) / 100; l y r, los bordes de la silueta en esa fila.
@@ -483,6 +477,49 @@ function cabeza(): BufferGeometry {
   return g;
 }
 
+/** Valor a la altura `y` de una curva dada por puntos (altura, valor). */
+function tramo(y: number, puntos: P2[]): number {
+  let k = 0;
+  while (k < puntos.length - 2 && puntos[k + 1][0] < y) k++;
+  const [y0, v0] = puntos[k];
+  const [y1, v1] = puntos[k + 1];
+  return MathUtils.lerp(v0, v1, MathUtils.clamp((y - y0) / (y1 - y0), 0, 1));
+}
+// El perfil: el chiripá abre hacia adelante y atrás, la cintura entra y el pecho y los omóplatos
+// vuelven a salir. De frente la silueta no cambia.
+const FRENTE: P2[] = [
+  [0, 0.5],
+  [0.6, 0.5],
+  [1.5, 0.45],
+  [2.4, 0.4],
+  [3.0, 0.4],
+  [3.6, 0.44],
+  [4.0, 0.37],
+  [4.17, 0.27],
+  [4.28, 0.2],
+];
+const ESPALDA: P2[] = [
+  [0, 0.46],
+  [1, 0.44],
+  [2.4, 0.36],
+  [3.4, 0.4],
+  [4.0, 0.35],
+  [4.17, 0.26],
+  [4.28, 0.19],
+];
+const frente = (y: number) => tramo(y, FRENTE);
+/**
+ * La recta de la guitarra, medida en la foto: nace en la caja, sube por el mástil, pasa por el
+ * clavijero entre las manos y sigue por el pecho hasta el cuello como la costura del poncho (de un
+ * lado liso, del otro martillado). Da la x a cada altura.
+ */
+const rectaGuitarra = (y: number) => -0.07 + 0.092 * (y - 2.13);
+const VOLUMEN: Corte[] = CUERPO.map((k) => ({
+  ...k,
+  zf: frente(k.y),
+  zb: tramo(k.y, ESPALDA),
+}));
+
 function figura(): {
   oro: BufferGeometry[];
   poncho: BufferGeometry;
@@ -493,7 +530,7 @@ function figura(): {
   const testa: BufferGeometry[] = [];
 
   oro.push(
-    bloque(CUERPO, { a: TORSO, b: PANOS, tapaAbajo: true, tapaArriba: true }),
+    bloque(VOLUMEN, { a: TORSO, b: PANOS, tapaAbajo: true, tapaArriba: true }),
   );
 
   // Cuello: una columna recta y apenas cónica, centrada, que nace dentro del torso y sale por su
@@ -506,101 +543,148 @@ function figura(): {
     cabeza(),
   );
 
-  // Brazos: bandas gruesas que bajan en V desde los hombros y se cruzan a la altura de la cintura.
+  // Brazos y manos: dos volúmenes largos y gruesos que bajan en V desde los hombros, se cruzan al
+  // frente y siguen de corrido en la mano, una forma aplanada que termina en punta roma sobre el
+  // mástil. El de la derecha de quien mira pasa por encima.
+  const SEMI: P2[] = [
+    [0, 0.14],
+    [0.5, 0.12],
+    [0.68, 0.11],
+    [0.8, 0.125],
+    [0.93, 0.1],
+    [1, 0.025],
+  ];
+  const LOMO: P2[] = [
+    [0, 0.13],
+    [0.5, 0.11],
+    [0.68, 0.095],
+    [0.8, 0.075],
+    [0.93, 0.055],
+    [1, 0.02],
+  ];
   const brazo = (pts: [number, number, number][]) =>
     banda(
       pts.map((p) => new Vector3(...p)),
-      (f) => MathUtils.lerp(0.14, 0.11, f),
-      (f) => MathUtils.lerp(0.1, 0.085, f),
+      (f) => tramo(f, SEMI),
+      (f) => tramo(f, LOMO),
     );
   oro.push(
     brazo([
-      [-0.595, 4.0, 0.12],
-      [-0.52, 3.5, 0.29],
-      [-0.33, 3.0, 0.42],
-      [-0.04, 2.66, 0.5],
+      [-0.6, 4.02, 0.16],
+      [-0.56, 3.68, 0.34],
+      [-0.48, 3.34, 0.41],
+      [-0.35, 3.02, 0.43],
+      [-0.18, 2.8, 0.45],
+      [-0.02, 2.66, 0.47],
+      [0.11, 2.55, 0.49],
     ]),
     brazo([
-      [0.585, 4.0, 0.12],
-      [0.535, 3.5, 0.29],
-      [0.39, 3.0, 0.42],
-      [0.1, 2.62, 0.5],
+      [0.59, 4.02, 0.16],
+      [0.56, 3.68, 0.34],
+      [0.5, 3.34, 0.41],
+      [0.4, 3.02, 0.44],
+      [0.24, 2.8, 0.49],
+      [0.08, 2.64, 0.54],
+      [-0.06, 2.5, 0.56],
     ]),
   );
-  // Hombreras: cierran las bandas por arriba.
-  for (const x of [-0.595, 0.585]) {
+  for (const x of [-0.585, 0.575]) {
     oro.push(
-      bloque(
-        [
-          c(3.9, x - 0.135, x + 0.135, 0.2, 0.2),
-          c(4.02, x - 0.125, x + 0.125, 0.2, 0.2),
-          c(4.1, x - 0.06, x + 0.06, 0.12, 0.12),
-        ],
-        { a: CABEZA, tapaArriba: true },
+      poner(
+        new IcosahedronGeometry(0.15, 1),
+        [x, 3.97, 0.1],
+        [0, 0, 0],
+        [0.95, 0.85, 1.5],
       ),
     );
   }
-  // Manos: dos bultos alargados que siguen la dirección de cada antebrazo y se montan uno sobre
-  // otro encima del clavijero.
-  oro.push(
-    poner(
-      new IcosahedronGeometry(0.15, 1),
-      [-0.05, 2.72, 0.52],
-      [0.15, 0.2, -0.75],
-      [1.55, 0.72, 0.42],
-    ),
-    poner(
-      new IcosahedronGeometry(0.15, 1),
-      [0.09, 2.6, 0.55],
-      [0.1, -0.2, 0.8],
-      [1.5, 0.72, 0.42],
-    ),
-  );
 
-  // Guitarra: el mástil con trastes (la «escalera») baja en diagonal desde las manos hasta la
-  // caja, abajo a la izquierda, a la altura de los pies.
-  const clavijero = new Vector3(0.03, 2.56, 0.48);
-  const pie = new Vector3(-0.21, 0.62, 0.5);
+  // Guitarra entera, en diagonal sobre su recta: la caja abajo, cerca de los pies; el mástil con
+  // trastes (la «escalera») sube apoyado sobre el cuerpo; y el clavijero termina entre las manos.
+  const clavijero = new Vector3(rectaGuitarra(2.6), 2.6, 0.46);
+  const pie = new Vector3(rectaGuitarra(0.62), 0.62, 0.56);
   const eje = clavijero.clone().sub(pie);
   const inclinacion = Math.atan2(-eje.x, eje.y);
   oro.push(
     banda(
       [clavijero, clavijero.clone().lerp(pie, 0.5), pie],
       () => 0.105,
-      () => 0.08,
+      () => 0.075,
       0.78,
     ),
   );
-  // Los trastes, a las alturas de la foto.
+  // Clavijero: una pala chata, algo más ancha que el mástil y apenas quebrada respecto de él, que
+  // asoma por encima del cruce de las manos, con las clavijas a los costados.
+  const pala: [number, number, number] = [rectaGuitarra(2.66), 2.66, 0.435];
+  const quiebre = inclinacion - 0.07;
+  oro.push(
+    poner(
+      lamina(
+        [
+          [-0.1, 0],
+          [0.1, 0],
+          [0.135, 0.1],
+          [0.125, 0.27],
+          [0.06, 0.34],
+          [-0.06, 0.34],
+          [-0.125, 0.27],
+          [-0.135, 0.1],
+        ],
+        0.06,
+        0.02,
+      ),
+      pala,
+      [0, 0, quiebre],
+    ),
+  );
+  for (const lado of [-1, 1]) {
+    for (const alto of [0.11, 0.19, 0.27]) {
+      oro.push(
+        poner(
+          poner(caja(0.06, 0.05, 0.05), [lado * 0.165, alto, 0.035]),
+          pala,
+          [0, 0, quiebre],
+        ),
+      );
+    }
+  }
+  // Los trastes en relieve, a las alturas de la foto.
   for (const y of [2.09, 1.87, 1.67, 1.44, 1.24, 1.01]) {
     const p = clavijero
       .clone()
       .lerp(pie, (clavijero.y - y) / (clavijero.y - pie.y));
     oro.push(
       poner(
-        new BoxGeometry(0.19, 0.03, 0.03),
-        [p.x, p.y, p.z + 0.07],
+        caja(0.2, 0.035, 0.04),
+        [p.x, p.y, p.z + 0.065],
         [0, 0, inclinacion],
       ),
     );
   }
-  // Caja: un polígono anguloso de canto biselado.
+  // Caja: grande y facetada, con cintura y dos lóbulos insinuados en planos, sin boca, metida
+  // en el chiripá cerca de los pies.
   oro.push(
     poner(
       lamina(
         [
-          [-0.5, 0.04],
-          [-0.17, 0.04],
-          [-0.07, 0.42],
-          [-0.15, 0.78],
-          [-0.3, 0.98],
-          [-0.42, 0.72],
-          [-0.47, 0.36],
+          [-0.47, 0.05],
+          [-0.1, 0.05],
+          [0.01, 0.22],
+          [-0.01, 0.44],
+          [-0.1, 0.6],
+          [-0.05, 0.78],
+          [-0.1, 0.97],
+          [-0.2, 1.08],
+          [-0.31, 1.03],
+          [-0.4, 0.82],
+          [-0.37, 0.62],
+          [-0.47, 0.45],
+          [-0.52, 0.22],
         ],
-        0.1,
-        0.04,
+        0.13,
+        0.035,
       ),
-      [0, 0, 0.4],
+      [0, 0, 0.43],
       [-0.03, 0, 0],
     ),
   );
@@ -615,51 +699,64 @@ function figura(): {
           [-0.03, 1.2],
           [-0.05, 0.08],
         ],
-        0.035,
+        0.04,
         0.02,
       ),
-      [0.02, 1.36, 0.4],
+      [0.03, 1.36, 0.45],
       [0, 0, inclinacion * 0.9],
     ),
   );
-  // Un pliegue quebrado del chiripá, abajo al centro, y la bota.
+  // El pliegue en diagonal del pecho izquierdo: una arista que sale de la superficie, con los
+  // bordes hundidos en el cuerpo.
   oro.push(
-    poner(
-      lamina(
-        [
-          [0, 0],
-          [0.27, 0.22],
-          [0.25, 0.62],
-          [0.06, 0.86],
-          [-0.06, 0.4],
-        ],
-        0.06,
-        0.04,
-      ),
-      [0.0, 0.5, 0.385],
-      [0, 0, 0.06],
-    ),
-    poner(
-      lamina(
-        [
-          [0, 0],
-          [0.3, 0],
-          [0.29, 0.24],
-          [0.18, 0.4],
-          [0.0, 0.3],
-        ],
-        0.08,
-        0.04,
-      ),
-      [0.2, 0.02, 0.4],
+    banda(
+      [0, 0.5, 1].map((f) => {
+        const y = MathUtils.lerp(3.1, 3.95, f);
+        return new Vector3(
+          MathUtils.lerp(-0.07, -0.46, f),
+          y,
+          frente(y) - 0.055,
+        );
+      }),
+      () => 0.15,
+      () => 0.09,
+      0,
     ),
   );
 
-  // Poncho al hombro (a la derecha de quien mira): cáscara apenas despegada del torso, del borde
-  // recto que baja del cuello a las manos hasta la espalda, con la superficie martillada.
+  // Poncho al hombro (a la derecha de quien mira): cáscara apenas despegada del torso, martillada,
+  // desde la costura hasta la espalda. La costura no es vertical: sigue la recta de la guitarra,
+  // de las manos al cuello. En cada corte, el borde de la cáscara se corre hasta esa recta
+  // mezclando dos plantillas.
+  const BORDE_A: P2[] = TORSO.map((p, i) =>
+    i === 5 ? [-0.3, 1] : i === 4 ? [0.3, 1] : i === 3 ? [0.42, 0.97] : p,
+  );
+  const BORDE_B: P2[] = TORSO.map((p, i) =>
+    i === 5 ? [0.5, 1] : i === 4 ? [0.56, 1] : i === 3 ? [0.62, 0.97] : p,
+  );
   const poncho = bloque(
-    CUERPO.filter((k) => k.y >= 2.83 && k.y <= 4.24),
-    { a: TORSO, parte: [12, 13, 0, 1, 2, 3, 4, 5], inflar: 0.022 },
+    VOLUMEN.filter((k) => k.y >= 2.68 && k.y <= 4.24).map((k) => {
+      const semi = (k.r - k.l) / 2;
+      const x = (rectaGuitarra(k.y) - (k.l + k.r) / 2) / semi;
+      return { ...k, m: MathUtils.clamp((x + 0.3) / 0.8, 0, 1) };
+    }),
+    {
+      a: BORDE_A,
+      b: BORDE_B,
+      parte: [12, 13, 0, 1, 2, 3, 4, 5],
+      inflar: 0.022,
+    },
+  );
+  // El borde del poncho que cae: una arista fina en relieve sobre la costura.
+  oro.push(
+    banda(
+      [2.72, 3.4, 4.2].map(
+        (y) => new Vector3(rectaGuitarra(y), y, frente(y) - 0.005),
+      ),
+      () => 0.028,
+      () => 0.035,
+      0,
+    ),
   );
 
   return { oro, poncho, testa };
@@ -1112,41 +1209,12 @@ function texturaFundicion(): Texture {
 
 /* ---------- Armado ---------- */
 
-/** Recorte de la foto que cubre el mapa de detalle: columna y fila de arranque, ancho y alto, en px. */
-const RELIEVE = { x: 95, y: 0, ancho: 256, alto: 720 };
-
-/**
- * Deja en `uv` la posición de cada vértice en la foto, vista desde la cámara calibrada, y pasa las
- * coordenadas de textura de siempre a `uv1`.
- */
-function proyectarFoto(g: BufferGeometry) {
-  const pos = g.attributes.position;
-  g.setAttribute("uv1", g.attributes.uv);
-  const uv = new Float32Array(pos.count * 2);
-  const { x: cx, y: cy, d } = FOTO.camara;
-  for (let i = 0; i < pos.count; i++) {
-    const k = d / (d - pos.getZ(i));
-    const columna = (FOTO.ejeX + (pos.getX(i) - cx) * k + cx) * 100;
-    const fila = (FOTO.horizonte - (pos.getY(i) - cy) * k) * 100;
-    uv[i * 2] = (columna - RELIEVE.x) / RELIEVE.ancho;
-    uv[i * 2 + 1] = 1 - (fila - RELIEVE.y) / RELIEVE.alto;
-  }
-  g.setAttribute("uv", new BufferAttribute(uv, 2));
-}
-
 export type Estatuilla = {
   grupo: Group;
   /** La laca de la base: la escena le pone un entorno más difuso que el del oro. */
   laca: MeshPhysicalMaterial;
-  /**
-   * Mapa de detalle sacado de la foto (public/img/oro/estatuilla-relieve.webp) y cuánto pesa, de
-   * 0 a 1. Solo actúa en las caras que miran al frente: de costado se vería estirado.
-   */
-  relieve: (textura: Texture | null, fuerza: number) => void;
   /** Los materiales, para ajustarlos en vivo desde el laboratorio. */
   materiales: Record<string, MeshPhysicalMaterial>;
-  /** Exponente con que se aplica el mapa de detalle. */
-  gama: { value: number };
   /** Peso y exponente del rayado del cilindro. */
   rayas: { uRelieve: { value: number }; uGama: { value: number } };
   triangulos: number;
@@ -1165,9 +1233,11 @@ export function crearEstatuilla({
 
   const fundicion = texturaFundicion();
   const ORO = 0xffc060;
+  // El cuerpo, un punto más hondo que la cabeza y el cilindro: el promedio de la foto.
+  const ORO_CUERPO = 0xf0b054;
   // El gaucho va con caras planas; el cilindro, torneado y liso.
   const oroFacetado = new MeshPhysicalMaterial({
-    color: ORO,
+    color: ORO_CUERPO,
     metalness: 1,
     roughness: 0.18,
     bumpMap: fundicion,
@@ -1180,7 +1250,7 @@ export function crearEstatuilla({
   });
   const martillado = texturaMartillado();
   const oroMartillado = new MeshPhysicalMaterial({
-    color: ORO,
+    color: ORO_CUERPO,
     metalness: 1,
     roughness: 0.3,
     bumpMap: martillado,
@@ -1239,51 +1309,28 @@ export function crearEstatuilla({
   piezas.poncho.dispose();
   poncho.translate(0, Y_FIGURA, 0);
 
-  // El detalle de la foto, proyectado desde su cámara sobre las caras que miran al frente.
-  proyectarFoto(gaucho);
-  proyectarFoto(poncho);
-  fundicion.channel = 1;
-  martillado.channel = 1;
-  const neutro = new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
-  neutro.needsUpdate = true;
-  const relieve = { uRelieve: { value: 0 }, uGama: { value: 1.6 } };
   /**
-   * El mapa del material deja de ser color: es un detalle en gris (0,5 = neutro) que aclara u
-   * oscurece el oro. `frontal` lo limita a las caras que miran al frente.
+   * El mapa del material no es color: es un detalle en gris (0,5 = neutro) que aclara u oscurece
+   * el oro, igual en toda la vuelta.
    */
   const detallar = (
     m: MeshPhysicalMaterial,
     uniformes: { uRelieve: { value: number }; uGama: { value: number } },
-    frontal: boolean,
   ) => {
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniformes);
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          "#include <common>",
-          "#include <common>\nvarying float vFrente;",
-        )
-        .replace(
-          "#include <beginnormal_vertex>",
-          `#include <beginnormal_vertex>\nvFrente = ${frontal ? "smoothstep( 0.1, 0.55, objectNormal.z )" : "1.0"};`,
-        );
       shader.fragmentShader = shader.fragmentShader
         .replace(
           "#include <common>",
-          "#include <common>\nvarying float vFrente;\nuniform float uRelieve;\nuniform float uGama;",
+          "#include <common>\nuniform float uRelieve;\nuniform float uGama;",
         )
         .replace(
           "#include <map_fragment>",
-          "float detalle = texture2D( map, vMapUv ).g * 2.0;\ndiffuseColor.rgb *= mix( vec3( 1.0 ), vec3( pow( detalle, uGama ) ), vFrente * uRelieve );",
+          "float detalle = texture2D( map, vMapUv ).g * 2.0;\ndiffuseColor.rgb *= mix( vec3( 1.0 ), vec3( pow( detalle, uGama ) ), uRelieve );",
         );
     };
-    // Dos programas distintos según sea frontal o no.
-    m.customProgramCacheKey = () => (frontal ? "detalle-frontal" : "detalle");
+    m.customProgramCacheKey = () => "detalle";
   };
-  for (const m of [oroFacetado, oroMartillado]) {
-    m.map = neutro;
-    detallar(m, relieve, true);
-  }
   // La cabeza no lleva nada de la foto: es geometría lisa y simétrica, y la luz la pone la escena.
   const oroCabeza = new MeshPhysicalMaterial({
     color: ORO,
@@ -1298,8 +1345,8 @@ export function crearEstatuilla({
   oroLiso.bumpMap = rayado;
   oroLiso.bumpScale = 0.6;
   const rayas = { uRelieve: { value: 1 }, uGama: { value: 1.1 } };
-  detallar(oroLiso, rayas, false);
-  desechables.push(neutro, rayado);
+  detallar(oroLiso, rayas);
+  desechables.push(rayado);
 
   const mallas: [BufferGeometry, Material][] = [
     [gaucho, oroFacetado],
@@ -1320,16 +1367,7 @@ export function crearEstatuilla({
   return {
     grupo,
     laca,
-    relieve: (textura, fuerza) => {
-      if (textura && oroFacetado.map !== textura) {
-        textura.colorSpace = NoColorSpace;
-        oroFacetado.map = textura;
-        oroMartillado.map = textura;
-      }
-      relieve.uRelieve.value = fuerza;
-    },
     materiales: { oroFacetado, oroLiso, oroMartillado, oroCabeza, laca, laton },
-    gama: relieve.uGama,
     rayas,
     triangulos,
     dispose: () => {

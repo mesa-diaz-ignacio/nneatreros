@@ -13,7 +13,6 @@ import {
   Scene,
   SpotLight,
   SRGBColorSpace,
-  TextureLoader,
   WebGLRenderer,
 } from "three";
 import { ALTO, crearEstatuilla, FOTO, RADIO } from "./modelo";
@@ -51,11 +50,10 @@ export type EscenaEstatuilla = {
 const FOV = 20;
 const MARGEN = 1.035;
 /**
- * Intensidades con todo encendido: el detalle de la foto sobre el oro (0 a 1), el entorno, los
+ * Intensidades con todo encendido: el entorno, los
  * reflejos de la laca y las tres luces.
  */
 const AJUSTES = {
-  relieve: 1,
   entorno: 1,
   laca: 0.3,
   canon: 7,
@@ -136,8 +134,6 @@ export function crearEscena(
     dprMax?: number;
     /** Para la prueba de superposición del laboratorio: la cámara calibrada con la foto y lienzo legible desde 2D. */
     calce?: boolean | Recorte;
-    /** Avisa cuando llega algo que cambia la imagen sin que cambie el estado (una textura). */
-    alCambiar?: () => void;
   } = {},
 ): EscenaEstatuilla {
   const renderer = new WebGLRenderer({
@@ -186,18 +182,6 @@ export function crearEscena(
     edicion: op.edicion,
   });
   estatuilla.laca.envMap = reflejos.difuso.texture;
-  // El detalle de la foto llega aparte: mientras tanto la figura se ve sin él.
-  let vivo = true;
-  let conDetalle = false;
-  const detalle = new TextureLoader().load(
-    "/img/oro/estatuilla-relieve.webp",
-    (t) => {
-      if (!vivo) return;
-      conDetalle = true;
-      estatuilla.relieve(t, 0);
-      op.alCambiar?.();
-    },
-  );
   // El grupo exterior sube y baja; el interior gira sobre el eje de la estatuilla.
   const viaje = new Group();
   const giro = new Group();
@@ -247,14 +231,6 @@ export function crearEscena(
     escena.environmentRotation.y = (e.avance - 1) * 1.1 + e.punteroX * 0.25;
     estatuilla.laca.envMapIntensity = ajustes.laca * luz;
     estatuilla.laca.envMapRotation.y = escena.environmentRotation.y;
-    // De costado el detalle proyectado se estiraría: se apaga al girar.
-    estatuilla.relieve(
-      null,
-      conDetalle
-        ? ajustes.relieve *
-            MathUtils.smoothstep(Math.cos(giro.rotation.y), 0.25, 0.8)
-        : 0,
-    );
     canon.intensity = ajustes.canon * luz;
     contra.intensity = ajustes.contra * luz;
     calle.intensity = ajustes.calle * luz;
@@ -281,8 +257,6 @@ export function crearEscena(
     dibujar,
     triangulos: estatuilla.triangulos,
     dispose: () => {
-      vivo = false;
-      detalle.dispose();
       estatuilla.dispose();
       reflejos.nitido.dispose();
       reflejos.difuso.dispose();

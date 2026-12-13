@@ -35,6 +35,26 @@ const ZONAS: Record<
 };
 
 type Punto = [number, number];
+
+/** La recta de la guitarra en la foto (de la caja al cuello), en px, para marcarla con `?recta=1`. */
+const RECTA = { x1: 193.1, y1: 500, x2: 231.2, y2: 95 };
+function Recta({
+  zona,
+}: {
+  zona?: { x: number; y: number; ancho: number; alto: number };
+}) {
+  const v = zona ?? { x: 0, y: 0, ancho: ANCHO, alto: ALTO };
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox={`${v.x} ${v.y} ${v.ancho} ${v.alto}`}
+      preserveAspectRatio="none"
+    >
+      <line {...RECTA} stroke="#38e8ff" strokeWidth={v.ancho / 300} />
+    </svg>
+  );
+}
 /** Recorte de la placa ya rectificada: tamaño del lienzo de comparación. */
 const PW = 256;
 const PH = 272;
@@ -218,6 +238,7 @@ export function LabEstatuilla() {
   const diferencia = useRef<HTMLCanvasElement>(null);
   const placas = useRef<HTMLCanvasElement>(null);
   const [zona, setZona] = useState("");
+  const [recta, setRecta] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -226,6 +247,7 @@ export function LabEstatuilla() {
     if (q.has("foto")) setFoto(true);
     if (q.has("calce")) setCalce(true);
     if (q.has("zona")) setZona(q.get("zona") ?? "");
+    if (q.has("recta")) setRecta(true);
   }, []);
 
   /** Compara la silueta del render con la de la foto, píxel a píxel (intersección sobre unión). */
@@ -325,6 +347,7 @@ export function LabEstatuilla() {
             onFallback={() => setEstado("sin WebGL: foto")}
             className="h-full w-full"
           />
+          {recta && calce ? <Recta zona={recorte} /> : null}
         </div>
         {foto || calce ? (
           recorte ? (
@@ -338,7 +361,9 @@ export function LabEstatuilla() {
                 backgroundSize: `${(ANCHO / recorte.ancho) * 100}% ${(ALTO / recorte.alto) * 100}%`,
                 backgroundPosition: `${(recorte.x / (ANCHO - recorte.ancho || 1)) * 100}% ${(recorte.y / (ALTO - recorte.alto || 1)) * 100}%`,
               }}
-            />
+            >
+              {recta ? <Recta zona={recorte} /> : null}
+            </div>
           ) : (
             <div className={caja} style={medida}>
               <Image
@@ -403,7 +428,8 @@ export function LabEstatuilla() {
             max={180}
             step={1}
             value={giro}
-            disabled={calce}
+            disabled={calce && !recorte}
+            id="giro"
             onChange={(e) => setGiro(Number(e.target.value))}
             className="w-full accent-dorado"
           />

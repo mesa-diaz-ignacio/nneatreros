@@ -204,7 +204,6 @@ export function Estatuilla3D({
         escena = modulo.crearEscena(canvas, {
           edicion,
           calce,
-          alCambiar: pedir,
         });
         medir();
       } catch {
