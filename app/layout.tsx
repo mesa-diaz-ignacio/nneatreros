@@ -67,7 +67,17 @@ export const metadata: Metadata = {
   // Sin title ni description: Next los toma del Open Graph de cada página (si no, las páginas
   // propias se compartirían en X con el título de la home).
   twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   formatDetection: { telephone: false },
 };
 
