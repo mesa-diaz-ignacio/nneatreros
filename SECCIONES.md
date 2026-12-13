@@ -161,6 +161,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 15:55 | Fotos listas para la pestaña Eventos de la planilla (ya cargadas en la planilla y en el seed): `public/img/eventos/martin-fierro-oro-2026.jpg` (la estatuilla en la alfombra roja, 1080×1350) y `public/img/eventos/apertura-martin-fierro-2026.jpg` (la apertura de la gala del 06/12, 360×640: el original de Instagram no viene más grande). Origen y crédito (@nneatreros_estudio) en `data/media-credits.json`. |
 | 2026-10-25 14:35 | (sin commitear) Revisión tablet: bloque «Próximamente» con los eventos que vienen y no son obras; Palmarés solo con resultados confirmados; Trayectoria se oculta si no hay eventos pasados; «Ver menos» con Lenis y «Ver más» a 44px. |
 | 2026-10-25 14:05 | (sin commitear) Sección cerrada: Competencias y eventos aprobada. |
 | 2026-10-25 12:50 | (sin commitear) Los chips de categoría de la trayectoria pasan al control segmentado en vidrio (`components/segmented.tsx`, tono oscuro), igual que en Horarios. |
