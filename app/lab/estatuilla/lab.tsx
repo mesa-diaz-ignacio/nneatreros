@@ -31,6 +31,8 @@ const ZONAS: Record<
   figura: { x: 95, y: 0, ancho: 256, alto: 530 },
   torso: { x: 110, y: 90, ancho: 220, alto: 200 },
   piernas: { x: 120, y: 300, ancho: 200, alto: 240 },
+  caja: { x: 125, y: 395, ancho: 140, alto: 135 },
+  hombros: { x: 118, y: 80, ancho: 200, alto: 110 },
   base: { x: 0, y: 690, ancho: 455, alto: 500 },
 };
 

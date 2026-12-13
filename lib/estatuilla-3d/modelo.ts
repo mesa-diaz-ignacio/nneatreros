@@ -12,6 +12,7 @@ import {
   Matrix4,
   Mesh,
   MeshPhysicalMaterial,
+  Path,
   Quaternion,
   RepeatWrapping,
   Shape,
@@ -178,6 +179,7 @@ function banda(
   semiancho: (f: number) => number,
   lomo: (f: number) => number,
   canto = 0.3,
+  surco?: (f: number) => number,
 ): BufferGeometry {
   const pos: number[] = [];
   const uv: number[] = [];
@@ -185,14 +187,22 @@ function banda(
   const tg = new Vector3();
   const frente = new Vector3();
   const lado = new Vector3();
+  // Con surcos, el lomo lleva tres muescas angostas a lo largo (los dedos insinuados); el valor
+  // del surco es cuánto se hunden, en fracción del lomo.
+  const MUESCAS = [-0.5, 0, 0.5];
+  const xs = surco ? MUESCAS.flatMap((m) => [m - 0.18, m, m + 0.18]) : [0];
+  const techo = (x: number) => canto + (1 - canto) * (1 - Math.abs(x));
   const seccion: P2[] = [
     [-1, -1],
     [-1, canto],
-    [0, 1],
+    ...xs.map((x): P2 => [x, techo(x)]),
     [1, canto],
     [1, -1],
     [-1, -1],
   ];
+  const hundir = seccion.map(
+    ([x], i) => surco && i > 1 && i < seccion.length - 3 && MUESCAS.includes(x),
+  );
   const ultimo = puntos.length - 1;
   puntos.forEach((p, j) => {
     const f = j / ultimo;
@@ -203,7 +213,9 @@ function banda(
     lado.crossVectors(tg, frente);
     const w = semiancho(f);
     const h = lomo(f);
-    seccion.forEach(([sx, sz], i) => {
+    const hondo = surco ? surco(f) : 0;
+    seccion.forEach(([sx, alto], i) => {
+      const sz = hundir[i] ? alto - hondo : alto;
       pos.push(
         p.x + lado.x * sx * w + frente.x * sz * h,
         p.y + lado.y * sx * w + frente.y * sz * h,
@@ -220,6 +232,11 @@ function banda(
       idx.push(a, a + 1, d, a + 1, d + 1, d);
     }
   }
+  // Tapas en las dos puntas: sin ellas la banda es un caño abierto y se ve el hueco.
+  const fin = ultimo * n;
+  for (let i = 1; i < n - 2; i++) {
+    idx.push(0, i + 1, i, fin, fin + i, fin + i + 1);
+  }
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
@@ -229,13 +246,22 @@ function banda(
 }
 
 /** Placa poligonal con espesor (caja de la guitarra, pañuelo, pliegues sueltos). */
-function lamina(puntos: P2[], espesor: number, bisel = 0.02): BufferGeometry {
-  const s = new Shape();
-  puntos.forEach(([x, y], i) => {
-    if (i === 0) s.moveTo(x, y);
-    else s.lineTo(x, y);
-  });
-  s.closePath();
+function lamina(
+  puntos: P2[],
+  espesor: number,
+  bisel = 0.02,
+  huecos: P2[][] = [],
+): BufferGeometry {
+  const trazar = <T extends Path>(t: T, pts: P2[]) => {
+    pts.forEach(([x, y], i) => {
+      if (i === 0) t.moveTo(x, y);
+      else t.lineTo(x, y);
+    });
+    t.closePath();
+    return t;
+  };
+  const s = trazar(new Shape(), puntos);
+  for (const h of huecos) s.holes.push(trazar(new Path(), h));
   return new ExtrudeGeometry(s, {
     depth: espesor,
     bevelEnabled: bisel > 0,
@@ -355,8 +381,8 @@ const CUERPO: Corte[] = [
 // Silueta de la cabeza: el ancho de cada fila de la foto, centrado sobre el eje de la figura. La
 // cabeza real es recta y simétrica; la inclinación que se ve en la foto es del ángulo y los reflejos.
 const TESTA: Corte[] = [
-  c(4.26, -0.21, 0.21, 0.15, 0.2),
-  c(4.36, -0.2, 0.2, 0.17, 0.21),
+  // Debajo de la mandíbula la cabeza se cierra dentro del cuello, que queda como una sola columna.
+  c(4.33, -0.13, 0.13, 0.13, 0.13),
   c(4.4, -0.21, 0.21, 0.19, 0.23),
   c(4.48, -0.238, 0.238, 0.265, 0.25),
   c(4.55, -0.26, 0.26, 0.29, 0.27),
@@ -514,6 +540,27 @@ const frente = (y: number) => tramo(y, FRENTE);
  * lado liso, del otro martillado). Da la x a cada altura.
  */
 const rectaGuitarra = (y: number) => -0.07 + 0.092 * (y - 2.13);
+/**
+ * El escote del poncho: una V de dos bordes en relieve que salen de los costados de la base del
+ * cuello y se juntan casi al centro, a la altura del esternón. La costura sube por la recta de la
+ * guitarra, se arrima al vértice y sigue por el borde de la V de su lado.
+ */
+const ESCOTE = { y0: 3.97, y1: 4.23, x: 0.175, vertice: 0.04, quiebre: 3.5 };
+const costura = (y: number) =>
+  y <= ESCOTE.quiebre
+    ? rectaGuitarra(y)
+    : y <= ESCOTE.y0
+      ? MathUtils.lerp(
+          rectaGuitarra(ESCOTE.quiebre),
+          ESCOTE.vertice,
+          (y - ESCOTE.quiebre) / (ESCOTE.y0 - ESCOTE.quiebre),
+        )
+      : MathUtils.lerp(
+          ESCOTE.vertice,
+          ESCOTE.x,
+          Math.min(1, (y - ESCOTE.y0) / (ESCOTE.y1 - ESCOTE.y0)),
+        );
+
 const VOLUMEN: Corte[] = CUERPO.map((k) => ({
   ...k,
   zf: frente(k.y),
@@ -544,61 +591,87 @@ function figura(): {
   );
 
   // Brazos y manos: dos volúmenes largos y gruesos que bajan en V desde los hombros, se cruzan al
-  // frente y siguen de corrido en la mano, una forma aplanada que termina en punta roma sobre el
-  // mástil. El de la derecha de quien mira pasa por encima.
+  // frente y siguen de corrido en la mano, una forma aplanada con tres surcos bajos que insinúan
+  // los dedos y la punta doblada sobre la guitarra. La mano de la izquierda de quien mira va
+  // encima y más abajo; la otra, debajo y más arriba. Cada brazo nace dentro del hombro.
+  // Las tres tablas van por número de punto del brazo (0 es el arranque, dentro del hombro).
   const SEMI: P2[] = [
-    [0, 0.14],
-    [0.5, 0.12],
-    [0.68, 0.11],
-    [0.8, 0.125],
-    [0.93, 0.1],
-    [1, 0.025],
+    [0, 0.1],
+    [1, 0.14],
+    [4, 0.12],
+    [5, 0.105],
+    [6, 0.125],
+    [7, 0.13],
+    [8, 0.115],
+    [9, 0.06],
   ];
   const LOMO: P2[] = [
-    [0, 0.13],
-    [0.5, 0.11],
-    [0.68, 0.095],
-    [0.8, 0.075],
-    [0.93, 0.055],
-    [1, 0.02],
+    [0, 0.09],
+    [1, 0.13],
+    [4, 0.11],
+    [5, 0.09],
+    [6, 0.078],
+    [7, 0.072],
+    [8, 0.06],
+    [9, 0.025],
+  ];
+  const SURCO: P2[] = [
+    [0, 0],
+    [5, 0],
+    [6, 0.1],
+    [8, 0.13],
+    [9, 0.04],
   ];
   const brazo = (pts: [number, number, number][]) =>
     banda(
       pts.map((p) => new Vector3(...p)),
-      (f) => tramo(f, SEMI),
-      (f) => tramo(f, LOMO),
+      (f) => tramo(f * (pts.length - 1), SEMI),
+      (f) => tramo(f * (pts.length - 1), LOMO),
+      0.3,
+      (f) => tramo(f * (pts.length - 1), SURCO),
+    );
+  const pulgar = (pts: [number, number, number][]) =>
+    banda(
+      pts.map((p) => new Vector3(...p)),
+      (f) => 0.042 - f * 0.03,
+      (f) => 0.04 - f * 0.03,
     );
   oro.push(
     brazo([
-      [-0.6, 4.02, 0.16],
+      [-0.42, 4.06, 0],
+      [-0.59, 3.98, 0.14],
       [-0.56, 3.68, 0.34],
-      [-0.48, 3.34, 0.41],
-      [-0.35, 3.02, 0.43],
-      [-0.18, 2.8, 0.45],
-      [-0.02, 2.66, 0.47],
-      [0.11, 2.55, 0.49],
+      [-0.48, 3.34, 0.42],
+      [-0.36, 3.04, 0.46],
+      [-0.2, 2.82, 0.5],
+      [-0.09, 2.72, 0.53],
+      [0.02, 2.63, 0.55],
+      [0.11, 2.56, 0.55],
+      [0.17, 2.51, 0.47],
+    ]),
+    pulgar([
+      [-0.12, 2.83, 0.52],
+      [-0.02, 2.77, 0.575],
+      [0.06, 2.74, 0.57],
     ]),
     brazo([
-      [0.59, 4.02, 0.16],
+      [0.41, 4.06, 0],
+      [0.58, 3.98, 0.14],
       [0.56, 3.68, 0.34],
       [0.5, 3.34, 0.41],
-      [0.4, 3.02, 0.44],
-      [0.24, 2.8, 0.49],
-      [0.08, 2.64, 0.54],
-      [-0.06, 2.5, 0.56],
+      [0.4, 3.04, 0.44],
+      [0.26, 2.84, 0.46],
+      [0.16, 2.76, 0.47],
+      [0.06, 2.69, 0.48],
+      [-0.03, 2.63, 0.48],
+      [-0.09, 2.59, 0.42],
+    ]),
+    pulgar([
+      [0.24, 2.9, 0.47],
+      [0.15, 2.86, 0.515],
+      [0.09, 2.84, 0.51],
     ]),
   );
-  for (const x of [-0.585, 0.575]) {
-    oro.push(
-      poner(
-        new IcosahedronGeometry(0.15, 1),
-        [x, 3.97, 0.1],
-        [0, 0, 0],
-        [0.95, 0.85, 1.5],
-      ),
-    );
-  }
-
   // Guitarra entera, en diagonal sobre su recta: la caja abajo, cerca de los pies; el mástil con
   // trastes (la «escalera») sube apoyado sobre el cuerpo; y el clavijero termina entre las manos.
   const clavijero = new Vector3(rectaGuitarra(2.6), 2.6, 0.46);
@@ -613,37 +686,51 @@ function figura(): {
       0.78,
     ),
   );
-  // Clavijero: una pala chata, algo más ancha que el mástil y apenas quebrada respecto de él, que
-  // asoma por encima del cruce de las manos, con las clavijas a los costados.
-  const pala: [number, number, number] = [rectaGuitarra(2.66), 2.66, 0.435];
-  const quiebre = inclinacion - 0.07;
+  // Clavijero de guitarra criolla: pala chata, apenas más ancha que el mástil y más larga que
+  // ancha, echada hacia atrás respecto de él, con las dos ventanas y tres clavijas por lado. Sale
+  // por encima de las manos siguiendo la recta de la guitarra.
+  const pala: [number, number, number] = [rectaGuitarra(2.7), 2.7, 0.5];
+  const giroPala: [number, number, number] = [-0.21, 0, inclinacion];
+  const ventana = (x: number): P2[] => [
+    [x - 0.02, 0.11],
+    [x + 0.02, 0.11],
+    [x + 0.02, 0.31],
+    [x - 0.02, 0.31],
+  ];
   oro.push(
     poner(
       lamina(
         [
-          [-0.1, 0],
-          [0.1, 0],
-          [0.135, 0.1],
-          [0.125, 0.27],
-          [0.06, 0.34],
-          [-0.06, 0.34],
-          [-0.125, 0.27],
-          [-0.135, 0.1],
+          [-0.105, 0],
+          [0.105, 0],
+          [0.122, 0.07],
+          [0.122, 0.33],
+          [0.07, 0.4],
+          [0, 0.385],
+          [-0.07, 0.4],
+          [-0.122, 0.33],
+          [-0.122, 0.07],
         ],
-        0.06,
-        0.02,
+        0.045,
+        0.012,
+        [ventana(-0.055), ventana(0.055)],
       ),
       pala,
-      [0, 0, quiebre],
+      giroPala,
     ),
   );
   for (const lado of [-1, 1]) {
-    for (const alto of [0.11, 0.19, 0.27]) {
+    for (const alto of [0.13, 0.21, 0.29]) {
       oro.push(
         poner(
-          poner(caja(0.06, 0.05, 0.05), [lado * 0.165, alto, 0.035]),
+          poner(
+            new IcosahedronGeometry(0.03, 0),
+            [lado * 0.152, alto, 0.022],
+            [0, 0, 0],
+            [1.1, 0.8, 0.8],
+          ),
           pala,
-          [0, 0, quiebre],
+          giroPala,
         ),
       );
     }
@@ -661,32 +748,38 @@ function figura(): {
       ),
     );
   }
-  // Caja: grande y facetada, con cintura y dos lóbulos insinuados en planos, sin boca, metida
-  // en el chiripá cerca de los pies.
+  // Caja con silueta de guitarra, toda en facetas: lóbulo inferior más ancho, cintura marcada y
+  // lóbulo superior más chico, con un aro grueso que se ve de perfil y el puente como una barra
+  // fina. Sin boca, metida en el chiripá cerca de los pies.
+  const MEDIA: P2[] = [
+    [0.1, 0],
+    [0.2, 0.035],
+    [0.255, 0.11],
+    [0.27, 0.21],
+    [0.26, 0.31],
+    [0.225, 0.4],
+    [0.165, 0.47],
+    [0.14, 0.54],
+    [0.15, 0.61],
+    [0.18, 0.67],
+    [0.19, 0.75],
+    [0.175, 0.83],
+    [0.135, 0.9],
+    [0.07, 0.94],
+  ];
+  const asiento: [number, number, number] = [rectaGuitarra(0.06), 0.06, 0.44];
+  const giroCaja: [number, number, number] = [-0.03, 0, inclinacion];
   oro.push(
     poner(
       lamina(
-        [
-          [-0.47, 0.05],
-          [-0.1, 0.05],
-          [0.01, 0.22],
-          [-0.01, 0.44],
-          [-0.1, 0.6],
-          [-0.05, 0.78],
-          [-0.1, 0.97],
-          [-0.2, 1.08],
-          [-0.31, 1.03],
-          [-0.4, 0.82],
-          [-0.37, 0.62],
-          [-0.47, 0.45],
-          [-0.52, 0.22],
-        ],
-        0.13,
-        0.035,
+        [...MEDIA, ...MEDIA.map(([x, y]): P2 => [-x, y]).reverse()],
+        0.2,
+        0.03,
       ),
-      [0, 0, 0.43],
-      [-0.03, 0, 0],
+      asiento,
+      giroCaja,
     ),
+    poner(poner(caja(0.26, 0.055, 0.06), [0, 0.2, 0.25]), asiento, giroCaja),
   );
   // El facón, paralelo al mástil.
   oro.push(
@@ -737,7 +830,7 @@ function figura(): {
   const poncho = bloque(
     VOLUMEN.filter((k) => k.y >= 2.68 && k.y <= 4.24).map((k) => {
       const semi = (k.r - k.l) / 2;
-      const x = (rectaGuitarra(k.y) - (k.l + k.r) / 2) / semi;
+      const x = (costura(k.y) - (k.l + k.r) / 2) / semi;
       return { ...k, m: MathUtils.clamp((x + 0.3) / 0.8, 0, 1) };
     }),
     {
@@ -747,16 +840,29 @@ function figura(): {
       inflar: 0.022,
     },
   );
-  // El borde del poncho que cae: una arista fina en relieve sobre la costura.
-  oro.push(
+  // El borde del poncho que cae: una arista fina en relieve sobre la costura, que arriba dobla
+  // por el borde de la V del escote; la otra solapa de la V baja del otro costado del cuello.
+  const arista = (pts: P2[]) =>
     banda(
-      [2.72, 3.4, 4.2].map(
-        (y) => new Vector3(rectaGuitarra(y), y, frente(y) - 0.005),
-      ),
-      () => 0.028,
-      () => 0.035,
-      0,
-    ),
+      pts.map(([x, y]) => new Vector3(x, y, frente(y) - 0.016)),
+      () => 0.034,
+      () => 0.034,
+      0.55,
+    );
+  const vertice: P2 = [ESCOTE.vertice, ESCOTE.y0];
+  oro.push(
+    arista([
+      [rectaGuitarra(2.72), 2.72],
+      [rectaGuitarra(ESCOTE.quiebre), ESCOTE.quiebre],
+      vertice,
+      [costura(4.1), 4.1],
+      [ESCOTE.x, ESCOTE.y1],
+    ]),
+    arista([
+      [vertice[0] + 0.02, vertice[1] - 0.03],
+      [(vertice[0] - ESCOTE.x) / 2, 4.1],
+      [-ESCOTE.x, ESCOTE.y1],
+    ]),
   );
 
   return { oro, poncho, testa };
