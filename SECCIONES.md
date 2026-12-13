@@ -265,6 +265,7 @@ Lo que no es de una sección: `app/layout.tsx`, `lib/seo.ts`, `app/not-found.tsx
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 16:47 | JSON-LD de la home (`app/page.tsx`) en un solo `@graph`: el estudio pasa de `DanceSchool` (no existe en schema.org) a `["LocalBusiness","EducationalOrganization"]` con `geo`, `hasMap`, horario por día y `hasOfferCatalog` calculados de la planilla, `award` y `areaServed`; la compañía NNEA como `DanceGroup` (`subOrganization`/`parentOrganization`); la dirección como `Person` enlazada desde la planilla de docentes. Eventos: solo obras, muestras y shows con fecha, confirmados y con lugar, con `@id`, imagen y `PostalAddress`. Base: `research/seo/competencia.md` y `research/seo/auditoria.md` §6. |
 | 2026-12-13 16:47 | `SITE.description` suma «baile» (se busca unas 7 veces más que «danza»): «…Clases de baile, telas y teatro para chicos, adolescentes y adultos desde 2007.». |
 
 ---
