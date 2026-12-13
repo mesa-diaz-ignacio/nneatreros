@@ -38,6 +38,17 @@ function JsonLd({
   proximos: ReturnType<typeof splitEventos>["proximos"];
 }) {
   const data = [
+    // Google toma de acá el nombre del sitio que muestra arriba del resultado.
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#sitio`,
+      name: SITE.name,
+      alternateName: SITE.legalName,
+      url: `${SITE.url}/`,
+      inLanguage: "es-AR",
+      publisher: { "@id": `${SITE.url}/#estudio` },
+    },
     {
       "@context": "https://schema.org",
       "@type": "DanceSchool",
