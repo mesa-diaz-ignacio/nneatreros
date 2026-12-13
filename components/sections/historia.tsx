@@ -37,9 +37,14 @@ const CAPITULOS = [
     text: "Nos mudamos al centro de Morón: más salas, más grupos y la misma idea de siempre, que el camino es el proceso.",
   },
   {
+    year: "2025",
+    title: "Cuatro Martín Fierro",
+    text: "Nuestros ensambles se llevan cuatro Martín Fierro de la Danza, y con la sede La Plata del Pre Cosquín clasificamos por primera vez a Cosquín.",
+  },
+  {
     year: "2026",
-    title: "NNEA sale al mundo",
-    text: "“Cachivache” se estrena en Playa del Carmen, México, y hace temporada en el Teatro El Cubo, en Buenos Aires.",
+    title: "De México al Oro",
+    text: "“Cachivache” se estrena en Playa del Carmen y hace temporada en El Cubo. En diciembre, APTRA nos entrega el Martín Fierro de Oro de la Danza.",
   },
 ];
 

@@ -152,7 +152,8 @@ export function Capitulos({ items }: { items: Capitulo[] }) {
         >
           {items.map((c, i) => (
             <li
-              key={c.year}
+              // El año solo no alcanza: puede haber dos capítulos en un mismo año.
+              key={`${c.year}-${c.title}`}
               className="border-t border-cafe/20 pt-5 group-data-[horizontal]:w-[clamp(20rem,27vw,25rem)] group-data-[horizontal]:shrink-0"
               data-reveal
               style={{ transitionDelay: `${(i % 4) * 80}ms` }}

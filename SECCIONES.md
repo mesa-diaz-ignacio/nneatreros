@@ -70,7 +70,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 **Contenido:**
 - Intro (`components/album.tsx`): "Nuestra historia", titular y texto centrados con ocho fotos de 2017 a 2026 flotando alrededor (parallax en desktop, tira horizontal en mobile).
-- Línea de tiempo (`components/capitulos.tsx`): 2007, 2018, 2020, 2022, 2023, 2024 y 2026. En desktop se recorre en horizontal con el scroll; en mobile es una grilla.
+- Línea de tiempo (`components/capitulos.tsx`): 2007, 2018, 2020, 2022, 2023, 2024, 2025 («Cuatro Martín Fierro») y 2026 («De México al Oro»). En desktop se recorre en horizontal con el scroll; en mobile es una grilla.
 - Dirección (`components/direccion.tsx`): los docentes con rol "Dirección" de la planilla, con la foto de los dos, retrato, disciplinas, bio e Instagram.
 
 **Pendiente:**
@@ -80,6 +80,8 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 16:47 | Línea de tiempo sin años repetidos (lo marcó el QA): «2025 / Cuatro Martín Fierro» (los cuatro ensambles premiados y la sede La Plata del Pre Cosquín) y un solo 2026, «De México al Oro» (estreno de «Cachivache» en Playa del Carmen, temporada en El Cubo y el Oro de APTRA). Reemplaza a «NNEA sale al mundo» y «Oro en Morón». |
+| 2026-12-13 15:55 | Línea de tiempo: se suma un último capítulo, «2026 / Oro en Morón»: «En diciembre, APTRA nos entrega el Martín Fierro de Oro de la Danza, un año después de ganar cuatro estatuillas con nuestros ensambles.». Como 2026 queda repetido, la `key` de cada capítulo pasa a ser año + título. Con ocho capítulos la grilla de `lg` cierra en dos filas de cuatro y el recorrido horizontal se sigue midiendo hasta el último. |
 | 2026-10-25 15:00 | (sin commitear) Álbum: se suma Got Talent Argentina 2023 (`public/img/historia/got-talent-2023-sillas.jpg`, recorte del poster del video sin zócalos ni logos) como la polaroid más grande, abajo a la izquierda en desktop; en la tira de mobile va después de Dance World Cup. Para no dejar hueco a la derecha, Cosquín cierra el arco de arriba en la esquina derecha y Compañía NNEA baja a la derecha, más grande, espejando a Got Talent. |
 | 2026-10-25 14:35 | (sin commitear) Línea de tiempo: el modo horizontal lo prende el JS (sin JS queda la grilla completa), `overflow-clip`, aire simétrico abajo, al rotar a mitad del recorrido vuelve al inicio del bloque. Álbum: ninguna polaroid pasa el borde en 1024 y `sizes` por foto. |
 | 2026-10-25 14:08 | (sin commitear) Sección cerrada: intro, línea de tiempo y Dirección aprobadas. |
