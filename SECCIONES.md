@@ -188,6 +188,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 16:29 | SEO (Ola 1, 1.4 y 1.5): title «Premios y trayectoria: Martín Fierro de Oro 2026 · NNeatreros» y description nueva (Oro 2026, cuatro Martín Fierro 2025, Got Talent, Pre Cosquín, Danza Tu Danza). Open Graph completo con `pageMeta()` de `lib/seo.ts`: ya no pierde imagen, sitio, locale ni tipo al compartir. |
 | 2026-12-13 15:55 | Fotos listas para la pestaña Eventos de la planilla (ya cargadas en la planilla y en el seed): `public/img/eventos/martin-fierro-oro-2026.jpg` (la estatuilla en la alfombra roja, 1080×1350) y `public/img/eventos/apertura-martin-fierro-2026.jpg` (la apertura de la gala del 06/12, 360×640: el original de Instagram no viene más grande). Origen y crédito (@nneatreros_estudio) en `data/media-credits.json`. |
 | 2026-10-25 14:35 | (sin commitear) Revisión tablet: bloque «Próximamente» con los eventos que vienen y no son obras; Palmarés solo con resultados confirmados; Trayectoria se oculta si no hay eventos pasados; «Ver menos» con Lenis y «Ver más» a 44px. |
 | 2026-10-25 14:05 | (sin commitear) Sección cerrada: Competencias y eventos aprobada. |
@@ -233,6 +234,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 16:29 | SEO (Ola 1, 1.4 y 1.5): title «Dónde estamos: Belgrano 129, Morón · NNeatreros» y description «Belgrano 129, 2° piso, Morón centro. Clases de baile, danza, teatro y acrobacia para todas las edades…». Open Graph completo con `pageMeta()` de `lib/seo.ts`. |
 | 2026-12-13 15:55 | La sede pasa a «Belgrano 129, 2° piso» (antes 3° piso; así figura en la bio de Instagram y en el post de Ingreso 2027). El cambio es en `SITE.address.floor` (`lib/site.ts`) y se ve acá, en el menú mobile, en el footer, en la description de `/conocenos` y en el JSON-LD de la home. |
 | 2026-10-25 14:35 | (sin commitear) Revisión tablet: Dirección a color en táctil y el toque enciende la luz; foto cuadrada y sticky en `lg` (la luz cae sobre Natividad); Instagram a 44px; el crédito «@nneatreros_estudio» entra en una línea en 1024–1100. |
 | 2026-10-25 14:05 | (sin commitear) Sección cerrada: Conocenos aprobada. |

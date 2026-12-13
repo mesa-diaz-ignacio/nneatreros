@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
 import { PageShell } from "@/components/page-shell";
 import { Contacto, FAQ, Preguntas } from "@/components/sections/contacto";
+import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
-const description = `Visitanos en ${SITE.address.street}, ${SITE.address.floor}, ${SITE.address.locality}. Escribinos por WhatsApp para reservar tu clase de prueba y resolvé las preguntas de antes de tu primera clase.`;
+const { street, floor, locality } = SITE.address;
 
-export const metadata: Metadata = {
-  title: "Conocenos",
-  description,
-  alternates: { canonical: "/conocenos" },
-  openGraph: { url: "/conocenos", title: "Conocenos", description },
-};
+export const metadata = pageMeta({
+  title: `Dónde estamos: ${street}, ${locality}`,
+  description: `${street}, ${floor}, ${locality} centro. Clases de baile, danza, teatro y acrobacia para todas las edades: escribinos por WhatsApp y coordiná tu clase de prueba.`,
+  path: "/conocenos",
+});
 
 export default function ConocenosPage() {
   const faqLd = {

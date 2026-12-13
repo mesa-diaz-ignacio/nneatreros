@@ -8,6 +8,7 @@ import Script from "next/script";
 import { AvisoCookies, MedicionClics } from "@/components/aviso-cookies";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { GA_ID, scriptInicial } from "@/lib/analytics";
+import { OG_BASE } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -55,19 +56,17 @@ export const metadata: Metadata = {
     "Martín Fierro de la Danza",
   ],
   alternates: { canonical: "/" },
+  // La imagen la pone Next desde app/opengraph-image.jpg. Las páginas propias arman su Open Graph
+  // con pageMeta() (lib/seo.ts), que repite esta base porque Next no mezcla objetos anidados.
   openGraph: {
-    type: "website",
-    locale: "es_AR",
+    ...OG_BASE,
     url: "/",
-    siteName: SITE.name,
     title,
     description: SITE.description,
   },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description: SITE.description,
-  },
+  // Sin title ni description: Next los toma del Open Graph de cada página (si no, las páginas
+  // propias se compartirían en X con el título de la home).
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
 };
