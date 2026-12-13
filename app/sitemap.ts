@@ -16,6 +16,7 @@ const ACTUALIZADO = {
   "/": "2026-12-13",
   "/competencias": "2026-12-13",
   "/conocenos": "2026-12-13",
+  "/premios/martin-fierro-de-oro-2026": "2026-12-13",
 } as const;
 
 /** La fecha más nueva entre las dadas ("AAAA-MM-DD"), sin contar las vacías. */
@@ -62,6 +63,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.8,
       images: [url(IMG.conocenos.salon.src)],
+    },
+    {
+      url: url("/premios/martin-fierro-de-oro-2026"),
+      lastModified: ACTUALIZADO["/premios/martin-fierro-de-oro-2026"],
+      changeFrequency: "yearly",
+      priority: 0.9,
+      images: [
+        url("/img/eventos/martin-fierro-oro-2026.jpg"),
+        url("/img/prensa/martin-fierro-oro-2026-estatuilla.jpg"),
+        url("/img/prensa/martin-fierro-oro-2026-gala.jpg"),
+        url("/img/eventos/apertura-martin-fierro-2026.jpg"),
+        url("/img/eventos/martin-fierro-danza-2025.jpg"),
+      ],
     },
   ];
 }
