@@ -182,12 +182,13 @@ export function Prensa() {
           >
             <div>
               <p className="kicker text-caramelo">En los medios</p>
-              <h3
+              {/* h2: abre su propia sección. Conserva la escala de h3 de bloque. */}
+              <h2
                 id="medios-title"
                 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)]"
               >
                 Lo que salió en la prensa.
-              </h3>
+              </h2>
             </div>
             {RESUMEN && <p className="kicker text-tinta-suave">{RESUMEN}</p>}
           </div>
