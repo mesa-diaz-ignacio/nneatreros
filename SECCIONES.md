@@ -204,6 +204,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 15:55 | La sede pasa a «Belgrano 129, 2° piso» (antes 3° piso; así figura en la bio de Instagram y en el post de Ingreso 2027). El cambio es en `SITE.address.floor` (`lib/site.ts`) y se ve acá, en el menú mobile, en el footer, en la description de `/conocenos` y en el JSON-LD de la home. |
 | 2026-10-25 14:35 | (sin commitear) Revisión tablet: Dirección a color en táctil y el toque enciende la luz; foto cuadrada y sticky en `lg` (la luz cae sobre Natividad); Instagram a 44px; el crédito «@nneatreros_estudio» entra en una línea en 1024–1100. |
 | 2026-10-25 14:05 | (sin commitear) Sección cerrada: Conocenos aprobada. |
 | 2026-10-25 | (sin commitear) El mapa pasa a la apertura, a la derecha de los créditos (ya no es una franja aparte), y la entrada "Reservá tu clase de prueba" se reemplaza por la misma "Contactanos" del header, en tamaño grande. |

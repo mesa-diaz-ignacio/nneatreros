@@ -26,7 +26,7 @@ export const SITE = {
   instagramCompania: "nnea.danzateatro",
   address: {
     street: "Belgrano 129",
-    floor: "3° piso",
+    floor: "2° piso",
     locality: "Morón",
     region: "Buenos Aires",
     postalCode: "B1708",
