@@ -14,6 +14,29 @@ const CITAS = [
 // esas tres usan fotos del elenco de la misma época (2022–2023).
 const NOTAS: Nota[] = [
   {
+    medio: "El1",
+    titulo: "Martín Fierro de Danza 2026: una escuela de Morón obtuvo el oro",
+    fecha: "Diciembre 2026",
+    url: "https://el1.com.ar/cultura/martin-fierro-de-danza-2026-una-escuela-de-moron-obtuvo-el-oro/",
+    img: "/img/prensa/martin-fierro-oro-2026-estatuilla.jpg",
+  },
+  {
+    medio: "Viví el Oeste",
+    titulo:
+      "El Martín Fierro de Oro de Danza fue para una escuela de Morón: “Estamos muy felices”",
+    fecha: "Diciembre 2026",
+    url: "https://www.vivieloeste.com.ar/noticias/2026/12/09/84630-el-martin-fierro-de-oro-de-la-danza-fue-para-una-escuela-de-moron-estamos-muy-felices",
+    img: "/img/prensa/martin-fierro-oro-2026-gala.jpg",
+  },
+  {
+    medio: "Vive Click",
+    titulo:
+      "Últimas dos funciones de Cachivache: quince artistas, cero palabras y un final que nadie olvida",
+    fecha: "Octubre 2026",
+    url: "https://vive.click/ultimas-dos-funciones-de-cachivache-quince-artistas-cero-palabras-y-un-final-que-nadie-olvida/",
+    img: "/img/prensa/cachivache-elenco-el-cubo-2026.jpg",
+  },
+  {
     medio: "Vive Click",
     titulo: "Cachivache: ¿Quién cuida al que sostiene todo?",
     fecha: "Octubre 2026",
@@ -77,7 +100,7 @@ const VIDEO = {
 
 const MEDIOS = [...new Set(NOTAS.map((n) => n.medio))];
 
-// «7 notas · 2023–2026»; un solo año si coinciden y nada si no hay notas.
+// «10 notas · 2023–2026»; un solo año si coinciden y nada si no hay notas.
 const RESUMEN = (() => {
   if (NOTAS.length === 0) return null;
   const desde = NOTAS.at(-1)?.fecha.slice(-4);

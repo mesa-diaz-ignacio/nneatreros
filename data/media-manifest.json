@@ -340,6 +340,36 @@
     "date": "2026-03-27"
   },
   {
+    "src": "/img/prensa/martin-fierro-oro-2026-estatuilla.jpg",
+    "section": "prensa",
+    "width": 1080,
+    "height": 1350,
+    "alt": "Natividad Figueroa y Natanael Viltes sonrientes en la platea de la gala, él con la estatuilla del Martín Fierro de Oro de la Danza en la mano",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/actualizacion-2026-12/instagram/media/2026-12-08_Dgr-d52IONs_3.jpg",
+    "date": "2026-12-08"
+  },
+  {
+    "src": "/img/prensa/martin-fierro-oro-2026-gala.jpg",
+    "section": "prensa",
+    "width": 1080,
+    "height": 1350,
+    "alt": "Natividad Figueroa y Natanael Viltes en la alfombra roja de la gala del Martín Fierro de la Danza 2026, entre cortinas rojas y bolas de espejos",
+    "credit": "@nneatreros_estudio",
+    "sourceFile": "research/actualizacion-2026-12/instagram/media/2026-12-08_Dgr-d52IONs_2.jpg",
+    "date": "2026-12-08"
+  },
+  {
+    "src": "/img/prensa/cachivache-elenco-el-cubo-2026.jpg",
+    "section": "prensa",
+    "width": 1080,
+    "height": 662,
+    "alt": "El elenco de Cachivache agrupado en escena alrededor de un atril de madera, en el Teatro El Cubo",
+    "credit": "@alecarmonafoto",
+    "sourceFile": "research/actualizacion-2026-12/instagram/media/2026-10-20_Deu0-k9mTU6_1.jpg",
+    "date": "2026-10-20"
+  },
+  {
     "src": "/video/hero-desktop.mp4",
     "section": "hero",
     "type": "video/mp4",
