@@ -154,6 +154,13 @@ export function Compania({ funciones }: { funciones: Evento[] }) {
                             href={f.link}
                             target="_blank"
                             rel="noopener noreferrer"
+                            // Evento `click_entradas` de GA4 (components/aviso-cookies.tsx), solo si
+                            // el link es a las entradas y no a una nota o un posteo.
+                            data-entradas={
+                              !f.linkTexto || /entrada/i.test(f.linkTexto)
+                                ? f.titulo
+                                : undefined
+                            }
                             className="group/link mt-0.5 -mb-2.5 inline-flex items-center gap-2 py-2.5 font-semibold text-dorado hover:underline"
                           >
                             {f.linkTexto || "Entradas"}

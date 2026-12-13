@@ -12,6 +12,7 @@ export function Entrada({
   size = "md",
   tono = "dorado",
   className = "",
+  ...datos
 }: {
   href: string;
   children: ReactNode;
@@ -20,6 +21,8 @@ export function Entrada({
   size?: "sm" | "md" | "lg";
   tono?: "dorado" | "cafe";
   className?: string;
+  /** data-* que lee la medición (ej. disciplina, grupo y día en la grilla de horarios). */
+  [dato: `data-${string}`]: string | undefined;
 }) {
   const s = SIZES[size];
   const t = TONOS[tono];
@@ -28,6 +31,7 @@ export function Entrada({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      {...datos}
       style={{ "--talon": s.talon } as CSSProperties}
       className={`entrada group relative inline-flex min-h-11 items-stretch ${t.text} transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-0.5 hover:-rotate-[1.5deg] motion-reduce:transition-none ${className}`}
     >
@@ -38,7 +42,10 @@ export function Entrada({
         {/* Grano de papel encima del color, para que no se vea como un rectángulo plano.
             SVG en línea (filtro #grano en layout.tsx) y no un background-image: como imagen,
             Chrome tomaba al botón del hero como LCP y lo medía recién al decodificarla. */}
-        <svg aria-hidden="true" className="absolute inset-0 size-full opacity-50">
+        <svg
+          aria-hidden="true"
+          className="absolute inset-0 size-full opacity-50"
+        >
           <rect width="100%" height="100%" filter="url(#grano)" />
         </svg>
       </span>

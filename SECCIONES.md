@@ -168,6 +168,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 16:29 | SEO (Ola 1, 1.10): el link de una función lleva `data-entradas` (la obra) cuando su texto es «Entradas» (o viene vacío), para el evento `click_entradas` de GA4. Los links a notas o posteos no cuentan como entradas. |
 | 2026-10-25 14:35 | (sin commitear) Revisión tablet: link «Entradas» a 44px táctiles; una temporada de exactamente un año ya no se muestra como un solo día. |
 | 2026-10-25 13:40 | (sin commitear) Sección cerrada. |
 | 2026-10-25 13:32 | (sin commitear) Se saca la columna derecha de la cabecera: el texto «Más que una compañía, NNEA es un espacio de investigación, creación y formación. Nació dentro del estudio y hoy lleva sus obras a teatros de Buenos Aires y de México.» y el link de Instagram @nnea.danzateatro. Queda solo kicker + título. |

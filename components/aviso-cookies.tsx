@@ -88,17 +88,64 @@ export function BotonCookies({ className = "" }: { className?: string }) {
   );
 }
 
+/** GA4 corta los valores de los parámetros a 100 caracteres. */
+const corto = (v: string) => v.slice(0, 100);
+
 /**
- * Cada toque en un link de WhatsApp (todas las «Contactanos» y el del footer) manda el evento
- * `contactar` con la sección desde donde se tocó. En GA4 conviene marcarlo como evento clave.
+ * Qué evento manda un link, o null si no se mide:
+ * - `contactar`: WhatsApp (todas las «Contactanos» y el del footer). Desde la grilla de horarios
+ *   suma `disciplina`, `grupo` y `dia` (los data-* de cada fila).
+ * - `click_entradas`: links a la compra de entradas de una función (`data-entradas` = la obra).
+ * - `click_mapa`: Google Maps («Cómo llegar», la dirección).
+ * - `click_instagram`: perfiles y posteos de Instagram (`destino` = la ruta, ej. /nneatreros_estudio/).
  */
-export function ClicsContacto() {
+function eventoDelLink(
+  link: HTMLAnchorElement,
+): [string, Record<string, string>] | null {
+  let url: URL;
+  try {
+    url = new URL(link.href);
+  } catch {
+    return null;
+  }
+  const d = link.dataset;
+  if (url.hostname === "wa.me") {
+    const clase: Record<string, string> = {};
+    if (d.disciplina) clase.disciplina = corto(d.disciplina);
+    if (d.grupo) clase.grupo = corto(d.grupo);
+    if (d.dia) clase.dia = d.dia;
+    return ["contactar", clase];
+  }
+  if (d.entradas)
+    return [
+      "click_entradas",
+      { obra: corto(d.entradas), destino: url.hostname },
+    ];
+  if (
+    /(^|\.)google\.[a-z.]+$/.test(url.hostname) &&
+    url.pathname.startsWith("/maps")
+  )
+    return ["click_mapa", {}];
+  if (/(^|\.)instagram\.com$/.test(url.hostname))
+    return ["click_instagram", { destino: corto(url.pathname) }];
+  return null;
+}
+
+/**
+ * Mide los clics a los caminos de conversión (WhatsApp, entradas, mapa e Instagram), con la
+ * sección desde donde se tocó y la página. Pasa por `track`, así que respeta el consentimiento:
+ * sin aceptar, GA4 recibe pings sin cookies (Consent Mode). En GA4 conviene marcar `contactar`
+ * como evento clave y registrar los parámetros como dimensiones personalizadas.
+ */
+export function MedicionClics() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const link = (e.target as Element | null)?.closest?.(
-        'a[href^="https://wa.me/"]',
+      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>(
+        "a[href]",
       );
       if (!link) return;
+      const evento = eventoDelLink(link);
+      if (!evento) return;
       const seccion =
         link.closest("section[id]")?.id ??
         (link.closest("header")
@@ -106,7 +153,7 @@ export function ClicsContacto() {
           : link.closest("footer")
             ? "footer"
             : "otra");
-      track("contactar", { seccion, pagina: location.pathname });
+      track(evento[0], { ...evento[1], seccion, pagina: location.pathname });
     };
     document.addEventListener("click", onClick, { capture: true });
     return () =>

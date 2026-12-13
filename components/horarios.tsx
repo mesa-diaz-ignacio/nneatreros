@@ -329,12 +329,16 @@ export function Horarios({ clases }: { clases: Clase[] }) {
                           {claseMeta(c)}
                         </p>
                       </div>
-                      {/* El mismo CTA que la navbar; en mobile baja debajo del nombre de la clase. */}
+                      {/* El mismo CTA que la navbar; en mobile baja debajo del nombre de la clase.
+                          Los data-* van al evento `contactar` de GA4 (components/aviso-cookies.tsx). */}
                       <Entrada
                         href={whatsappLink(claseMessage(c))}
                         size="sm"
                         tono="cafe"
                         className="col-start-2 mt-4 justify-self-start sm:col-start-auto sm:mt-0"
+                        data-disciplina={c.disciplina}
+                        data-grupo={c.grupo}
+                        data-dia={DIA_LABEL[c.dia]}
                       >
                         Contactanos
                         <span className="sr-only">

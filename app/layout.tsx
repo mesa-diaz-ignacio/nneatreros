@@ -5,7 +5,7 @@ import {
   Sofia_Sans_Extra_Condensed,
 } from "next/font/google";
 import Script from "next/script";
-import { AvisoCookies, ClicsContacto } from "@/components/aviso-cookies";
+import { AvisoCookies, MedicionClics } from "@/components/aviso-cookies";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { GA_ID, scriptInicial } from "@/lib/analytics";
 import { SITE } from "@/lib/site";
@@ -126,7 +126,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               strategy="lazyOnload"
             />
             <AvisoCookies />
-            <ClicsContacto />
+            <MedicionClics />
           </>
         )}
       </body>
