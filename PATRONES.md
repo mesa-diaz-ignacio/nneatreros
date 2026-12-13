@@ -24,7 +24,7 @@ Tokens en `app/globals.css` (`:root` + `@theme`). No se usan hex sueltos en los 
 
 **Texto sobre oscuro:** `text-papel` para lo principal, `text-papel/85` párrafos, `text-papel/70` metadatos. Bordes: `cafe/15` sobre claro, `papel/15` sobre oscuro.
 
-**Ritmo de fondos:** las secciones alternan para que se note el corte sin líneas: Hero (oscuro) → Historia (papel) → Clases (crema) → Compañía (papel) → Jurado (oscuro, `cafe-hondo`) → En los medios (papel) → Footer (crema). Las páginas propias abren en `cafe-hondo` (el header arranca transparente con texto claro): `/competencias` es toda oscura; `/conocenos` abre oscura y sigue Mapa (crema) → Preguntas (papel) → Footer (crema). Toda sección clara lleva `.grain`. Las oscuras con mucho plano también.
+**Ritmo de fondos:** las secciones alternan para que se note el corte sin líneas: Hero (oscuro) → Martín Fierro de Oro (oscuro, `cafe-hondo`: sigue al hero como una segunda escena, sin corte) → Historia (papel) → Clases (crema) → Compañía (papel) → Jurado (oscuro, `cafe-hondo`) → En los medios (papel) → Footer (crema). Las páginas propias abren en `cafe-hondo` (el header arranca transparente con texto claro): `/competencias` es toda oscura; `/conocenos` abre oscura y sigue Mapa (crema) → Preguntas (papel) → Footer (crema). Toda sección clara lleva `.grain`. Las oscuras con mucho plano también.
 
 ## 2. Tipografía
 
@@ -49,6 +49,8 @@ Tres voces, cada una con su trabajo. No se mezclan los trabajos.
 | Metadatos | `text-sm text-tinta-suave` |
 
 **Énfasis del titular:** cada h2 lleva una sola parte en `<em>` con el color de acento (`text-caramelo` o `text-dorado`). Una por titular, nunca dos.
+
+**Excepción, la escena del Oro (`#oro`):** el titular visual son las dos filas de afiche que corren detrás de la estatuilla («Martín Fierro *de Oro*», el énfasis en dorado), que son decorativas (`aria-hidden`). El h2 real es el rótulo de arriba, con estilo de kicker.
 
 **Separadores:** `·` entre datos de una misma línea ("Kids · 7 a 12 años"); `/` en la nav y en los kickers con dos datos ("Certamen / Mayo 2025").
 
@@ -106,7 +108,7 @@ Las comillas en dorado son la marca de cita; no se usan bordes laterales. En el 
 ## 7. Tarjetas, listas y bordes
 
 - **Tarjeta sobre claro:** `rounded-2xl bg-papel ring-1 ring-cafe/10`, padding `p-6 sm:p-7`. Sobre crema el papel ya la despega; no lleva sombra.
-- **Tarjeta sobre oscuro:** `rounded-2xl bg-papel/[0.06] ring-1 ring-papel/10`.
+- **Tarjeta sobre oscuro:** `rounded-2xl bg-papel/[0.06] ring-1 ring-papel/10`. Si va encima de texto o de una foto (las fichas de la escena del Oro, sobre las filas de afiche), fondo opaco `bg-cafe` con el mismo anillo, para que se lea.
 - **Listas de lectura** (equipo, prensa, FAQ, horarios por día): filas separadas con `divide-y` / `border-t` en `cafe/15`, sin cajas.
 - **Sombras:** ninguna.
 
@@ -114,7 +116,7 @@ Las comillas en dorado son la marca de cita; no se usan bordes laterales. En el 
 
 - Curva de la casa: `cubic-bezier(0.2, 0.7, 0.2, 1)` (apariciones) y `cubic-bezier(0.16, 1, 0.3, 1)` (titulares).
 - El movimiento acompaña al teatro: telón que se abre (hero), líneas que suben, la entrada que se ladea en hover. Nada que rebote ni que gire sin motivo.
-- Los únicos movimientos ligados al scroll o al cursor son: el parallax del álbum, la línea de tiempo horizontal, la cinta de medios y la foto que sigue al cursor en el índice de prensa. Ninguno se mueve solo.
+- Los únicos movimientos ligados al scroll o al cursor son: el parallax del álbum, la línea de tiempo horizontal, la escena del Martín Fierro de Oro (la estatuilla sube a la luz, dos filas de afiche corren en sentidos opuestos, un brillo la cruza y se encienden las fichas; fija en desktop apaisado, en flujo en el resto), la cinta de medios y la foto que sigue al cursor en el índice de prensa. Ninguno se mueve solo.
 - Con "reducir movimiento" todo queda quieto y la línea de tiempo vuelve a grilla.
 
 ## 9. Accesibilidad mínima

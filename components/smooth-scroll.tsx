@@ -8,6 +8,10 @@ import { useEffect, useRef } from "react";
 /** Lo que tapa el header fijo al saltar a una sección (igual que `scroll-padding-top`). */
 const OFFSET_HEADER = 80;
 
+/** Las escenas que ya dejan su aire arriba (data-ancla-plena, p. ej. #oro) se muestran desde su borde. */
+const offsetDe = (destino: Element) =>
+  destino.hasAttribute("data-ancla-plena") ? 0 : -OFFSET_HEADER;
+
 let instancia: Lenis | null = null;
 
 /** Con cacheComponents las rutas que se dejan quedan ocultas en el DOM (Activity): un mismo id
@@ -61,7 +65,7 @@ export function SmoothScroll() {
       e.preventDefault();
       // Desde el menú mobile: Lenis está frenado mientras el menú cierra; se reanuda ya para que el salto arranque.
       if (link?.closest("dialog")) lenis.start();
-      lenis.scrollTo(destino, { offset: -OFFSET_HEADER });
+      lenis.scrollTo(destino, { offset: offsetDe(destino) });
       history.pushState(null, "", hash);
       // el link de "Saltar al contenido" tiene que mover el foco
       if (destino.hasAttribute("tabindex"))
@@ -102,7 +106,7 @@ export function SmoothScroll() {
     const destino = location.hash ? visiblePorId(location.hash.slice(1)) : null;
     if (destino)
       lenis.scrollTo(destino, {
-        offset: -OFFSET_HEADER,
+        offset: offsetDe(destino),
         immediate: true,
         force: true,
       });

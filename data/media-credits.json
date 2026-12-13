@@ -79,5 +79,16 @@
     "src": "/img/equipo/maia-roldan.jpg",
     "credit": "@nneatreros_estudio en Instagram (afiche de Preludio 111)",
     "sourceFile": "research/instagram/media/2025-11-04_DQpi1ugklvo.webp"
+  },
+  {
+    "src": "/img/oro/estatuilla.png",
+    "credit": "@nneatreros_estudio en Instagram (Martín Fierro de Oro de la Danza 2026)",
+    "sourceFile": "research/actualizacion-2026-12/instagram/media/2026-12-08_Dgr-d52IONs_1.jpg",
+    "nota": "Recortada con Vision de macOS; placa retocada de «EDICIÓN 2025» a «EDICIÓN 2026» (pedido del estudio)."
+  },
+  {
+    "src": "/img/oro/estatuilla-mascara.webp",
+    "credit": "Derivada de /img/oro/estatuilla.png (silueta para la sombra y el brillo)",
+    "sourceFile": "public/img/oro/estatuilla.png"
   }
 ]

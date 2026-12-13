@@ -3,6 +3,7 @@ import { Clases } from "@/components/sections/clases";
 import { Compania } from "@/components/sections/compania";
 import { Hero } from "@/components/sections/hero";
 import { Historia } from "@/components/sections/historia";
+import { Oro } from "@/components/sections/oro";
 import { Prensa } from "@/components/sections/prensa";
 import { splitEventos } from "@/lib/content";
 import { getContent } from "@/lib/data";
@@ -23,6 +24,7 @@ export default async function Home() {
   return (
     <PageShell>
       <Hero />
+      <Oro />
       <Historia docentes={docentes} />
       <Clases clases={clases} />
       <Compania funciones={funciones} />

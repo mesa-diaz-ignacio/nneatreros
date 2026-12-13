@@ -602,3 +602,111 @@ details > summary::-webkit-details-marker {
 .aviso-cookies {
   animation: aviso-entra 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/*
+  Martín Fierro de Oro (components/sections/oro.tsx + escena-oro.tsx). EscenaOro escribe en --p el
+  avance del scroll (0 a 1); --sube es la primera parte de ese avance, en la que la estatuilla
+  sale de la oscuridad y llega a la luz. Sin data-vivo (sin JS o con movimiento reducido) todo
+  queda en su estado final: estatuilla arriba, iluminada y con las fichas a la vista.
+*/
+.oro {
+  --p: 1;
+  --sube: clamp(0, calc(var(--p) / 0.3), 1);
+}
+.oro[data-vivo] {
+  --p: 0;
+}
+.oro[data-pin] {
+  height: 260svh;
+}
+.oro[data-pin] [data-sticky] {
+  position: sticky;
+  top: 0;
+  overflow: clip;
+}
+.oro-luz {
+  background:
+    radial-gradient(
+      ellipse 26% 85% at 50% -8%,
+      color-mix(in oklab, var(--dorado) 34%, #0000),
+      #0000 72%
+    ),
+    radial-gradient(
+      ellipse 22% 7% at 50% 99%,
+      color-mix(in oklab, var(--dorado) 22%, #0000),
+      #0000 80%
+    );
+  opacity: calc(0.15 + var(--sube) * 0.85);
+}
+.oro[data-vivo] .oro-fila {
+  will-change: transform;
+}
+.oro[data-vivo] :is(.oro-luz, .oro-sombra) {
+  will-change: opacity;
+}
+.oro[data-vivo] .oro-fila-a {
+  transform: translate3d(calc(var(--p) * -26%), 0, 0);
+}
+.oro-fila-b {
+  transform: translate3d(-26%, 0, 0);
+}
+.oro[data-vivo] .oro-fila-b {
+  transform: translate3d(calc(-26% + var(--p) * 26%), 0, 0);
+}
+.oro[data-vivo] .oro-estatuilla {
+  will-change: transform;
+  transform: translate3d(0, calc((1 - var(--sube)) * 30%), 0)
+    scale(calc(0.86 + var(--sube) * 0.14));
+}
+/* Sombra y brillo recortados con la silueta de la estatuilla (máscara chica, 300px). */
+.oro-sombra,
+.oro-brillo {
+  pointer-events: none;
+  -webkit-mask:
+    url("/img/oro/estatuilla-mascara.webp") center / contain no-repeat;
+  mask: url("/img/oro/estatuilla-mascara.webp") center / contain no-repeat;
+}
+.oro-sombra {
+  background: var(--cafe-hondo);
+  opacity: calc((1 - var(--sube)) * 0.75);
+}
+/* Un reflejo que cruza la estatuilla de izquierda a derecha en la segunda mitad del recorrido.
+   La franja es un pseudo-elemento que se mueve con transform (no repinta el degradé). */
+.oro-brillo {
+  overflow: hidden;
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+.oro-brillo::before {
+  --cruce: clamp(0, calc((var(--p) - 0.3) / 0.55), 1);
+  content: "";
+  position: absolute;
+  inset: 0 -100%;
+  background: linear-gradient(
+    100deg,
+    #0000 40%,
+    rgb(255 246 228 / 0.95) 50%,
+    #0000 60%
+  );
+  transform: translate3d(calc(-33% + var(--cruce) * 66%), 0, 0);
+}
+.oro[data-vivo] .oro-brillo {
+  opacity: 1;
+}
+.oro[data-vivo] .oro-brillo::before {
+  will-change: transform;
+}
+.oro[data-vivo] [data-umbral] {
+  opacity: 0;
+  translate: 0 1.25rem;
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.oro[data-vivo]:not([data-pin]) [data-umbral] {
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.oro[data-vivo] [data-umbral][data-on] {
+  opacity: 1;
+  translate: 0 0;
+}

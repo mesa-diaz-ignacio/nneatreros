@@ -10,6 +10,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 |---|---|---|---|---|
 | 0 | Header y menú | — | `components/header.tsx` | ✅ |
 | 1 | Creamos para conmover (hero) | `#inicio` | `components/sections/hero.tsx` | ✅ |
+| 1b | Martín Fierro de Oro de la Danza 2026 | `#oro` | `components/sections/oro.tsx` + `components/escena-oro.tsx` | ⬜ |
 | 2 | Una familia que se mueve desde 2007 | `#historia` | `components/sections/historia.tsx` | ✅ |
 | 3 | Clases (Formación + Horarios) | `#clases` | `components/sections/clases.tsx` | ✅ |
 | 4 | NNEA Danza Teatro | `#compania` | `components/sections/compania.tsx` | ✅ |
@@ -58,6 +59,26 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 | 2026-10-25 14:00 | (sin commitear) Sección cerrada: Hero aprobado. |
 | 2026-10-25 04:05 | (sin commitear) La entrada pasa de "Clase de prueba" a "Contactanos", con mensaje de WhatsApp de consulta general. |
 | 2026-10-25 04:03 | (sin commitear) Se simplifica: se sacan los logros (Danza Tu Danza, Got Talent, World of Dance) y el CTA con flecha; queda el titular animado línea por línea, una sola línea de texto y la entrada "Clase de prueba". |
+
+---
+
+## 1b. Martín Fierro de Oro de la Danza 2026
+
+- [ ] **Lista** (fecha: )
+
+**Contenido:** escena oscura después del hero. La estatuilla (foto recortada, `public/img/oro/estatuilla.png`, con la placa retocada a «EDICIÓN 2026») sube desde la oscuridad hacia un cañón de luz mientras detrás corren dos filas de afiche («Martín Fierro de Oro» / «De la danza argentina · Desde Morón») y alrededor se encienden cuatro fichas: 2025 (cuatro estatuillas), 6 de diciembre (apertura de la gala), 7 de diciembre (el Oro) y desde 2007. En desktop apaisado la escena queda fija durante 260svh; en mobile, iPad vertical e iPad Pro vertical va en flujo, con las fichas en grilla. Referencias: tsitsipas.com (estatua con fichas) y landonorris.com (filas de texto con el scroll).
+
+**Pendiente:**
+- Estatuilla modelada en 3D (three.js) en lugar de la foto: prototipo en `/lab/estatuilla`.
+
+**Cambios:**
+
+| Fecha y hora | Cambio |
+|---|---|
+| 2026-12-13 16:47 | Arreglos del QA en dispositivos: el ancla `#oro` (link del hero) llega sin el corrimiento del header (`data-ancla-plena`, lo respeta `components/smooth-scroll.tsx`); la escena fija pasa de 320svh a 260svh, las fichas se encienden antes (0,2 / 0,32 / 0,44 / 0,56) y el escenario deja más aire abajo (`pb-14`) para que no corte el brillo del piso; el brillo que cruza la estatuilla pasa a `overlay` (con `soft-light` no se veía); el recorte de la estatuilla pierde el reflejo rojo de la alfombra en la laca de la base; el rótulo con `text-balance`; en la grilla, la segunda ficha de cada fila entra 80 ms después; con la escena fija en iPad horizontal, título de ficha en `text-xl`. |
+| 2026-12-13 16:07 | Arreglos de la code review: se fija solo en apaisado, vuelve al inicio de la escena si cambia el modo a mitad del recorrido, fichas de abajo ancladas desde abajo, cálculo solo con la escena cerca de la pantalla, brillo con transform, tilde de «MARTÍN» sin recorte. |
+| 2026-12-13 16:00 | Se saca el bloque de cierre («El Oro se quedó en Morón.», links, cita y Entrada); el rótulo pasa a ser el h2. |
+| 2026-12-13 15:58 | Sección nueva. |
 
 ---
 
