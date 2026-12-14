@@ -31,11 +31,12 @@ export default async function Home() {
   return (
     <PageShell>
       <Hero />
-      <Oro />
       <Historia docentes={docentes} />
       <Clases clases={clases} />
       <Compania funciones={funciones} />
       <Prensa />
+      {/* El Martín Fierro de Oro cierra la home, antes del footer (pedido del cliente). */}
+      <Oro />
       <JsonLd proximos={proximos} clases={clases} docentes={docentes} />
     </PageShell>
   );

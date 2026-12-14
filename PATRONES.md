@@ -24,7 +24,7 @@ Tokens en `app/globals.css` (`:root` + `@theme`). No se usan hex sueltos en los 
 
 **Texto sobre oscuro:** `text-papel` para lo principal, `text-papel/85` párrafos, `text-papel/70` metadatos. Bordes: `cafe/15` sobre claro, `papel/15` sobre oscuro.
 
-**Ritmo de fondos:** las secciones alternan para que se note el corte sin líneas: Hero (oscuro) → Martín Fierro de Oro (oscuro, `cafe-hondo`: sigue al hero como una segunda escena, sin corte) → Historia (papel) → Clases (crema) → Compañía (papel) → Jurado (oscuro, `cafe-hondo`) → En los medios (papel) → Footer (oscuro, `cafe-hondo`). Las páginas propias abren en `cafe-hondo` (el header arranca transparente con texto claro): `/competencias` es toda oscura; `/conocenos` abre oscura y sigue Mapa (crema) → Preguntas (papel) → Footer (crema). Toda sección clara lleva `.grain`. Las oscuras con mucho plano también.
+**Ritmo de fondos:** las secciones alternan para que se note el corte sin líneas: Hero (oscuro) → Historia (papel) → Clases (crema) → Compañía (papel) → Jurado (oscuro, `cafe-hondo`) → En los medios (papel) → Martín Fierro de Oro (oscuro, `cafe-hondo`: cierra la home y sigue en el footer sin corte) → Footer (oscuro, `cafe-hondo`). Las páginas propias abren en `cafe-hondo` (el header arranca transparente con texto claro): `/competencias` es toda oscura; `/conocenos` abre oscura y sigue Mapa (crema) → Preguntas (papel) → Footer (oscuro). Toda sección clara lleva `.grain`. Las oscuras con mucho plano también.
 
 ## 2. Tipografía
 
