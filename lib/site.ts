@@ -35,6 +35,27 @@ export const SITE = {
   mapsQuery: "Belgrano 129, Morón, Buenos Aires, Argentina",
 } as const;
 
+/** Premios del estudio, del más nuevo al más viejo (JSON-LD de la home y llms.txt). */
+export const PREMIOS = [
+  "Martín Fierro de Oro de la Danza 2026 (APTRA)",
+  "Martín Fierro de la Danza 2025: cuatro categorías de ensamble",
+  "Ganadores de la sede La Plata del Pre Cosquín 2026",
+  "Finalistas de Got Talent Argentina 2023",
+  "Campeones del Mundial Danza Tu Danza 2022",
+] as const;
+
+/** Barrios y ciudades de donde viene la gente al estudio (areaServed y llms.txt). */
+export const ZONA = [
+  "Morón",
+  "Haedo",
+  "Castelar",
+  "Ituzaingó",
+  "Hurlingham",
+  "Ramos Mejía",
+  "El Palomar",
+  "Villa Sarmiento",
+] as const;
+
 // "#ancla" = sección de la home; "/ruta" = página propia (para no alargar la home). `pagina`: la
 // sección tiene además una página propia; en la home el ítem baja a la sección y fuera de la home
 // lleva a la página (y se resalta en ella y sus subpáginas).

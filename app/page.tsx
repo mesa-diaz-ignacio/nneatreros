@@ -14,7 +14,7 @@ import {
   splitEventos,
 } from "@/lib/content";
 import { getContent } from "@/lib/data";
-import { instagramUrl, SITE } from "@/lib/site";
+import { instagramUrl, PREMIOS, SITE, ZONA } from "@/lib/site";
 
 export default async function Home() {
   const { clases, eventos, docentes, today, source } = await getContent();
@@ -51,14 +51,6 @@ const DAY_OF_WEEK: Record<Dia, string> = {
   sabado: "Saturday",
   domingo: "Sunday",
 };
-
-const PREMIOS = [
-  "Martín Fierro de Oro de la Danza 2026 (APTRA)",
-  "Martín Fierro de la Danza 2025: cuatro categorías de ensamble",
-  "Ganadores de la sede La Plata del Pre Cosquín 2026",
-  "Finalistas de Got Talent Argentina 2023",
-  "Campeones del Mundial Danza Tu Danza 2022",
-];
 
 const absoluta = (ruta: string) => new URL(ruta, SITE.url).toString();
 
@@ -198,16 +190,7 @@ function JsonLd({
         },
         hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.mapsQuery)}`,
         openingHoursSpecification: horario,
-        areaServed: [
-          "Morón",
-          "Haedo",
-          "Castelar",
-          "Ituzaingó",
-          "Hurlingham",
-          "Ramos Mejía",
-          "El Palomar",
-          "Villa Sarmiento",
-        ].map((name) => ({ "@type": "City", name })),
+        areaServed: ZONA.map((name) => ({ "@type": "City", name })),
         knowsAbout: [
           ...new Set([
             "Danza",
