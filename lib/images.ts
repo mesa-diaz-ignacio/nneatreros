@@ -53,7 +53,7 @@ export const IMG = {
   compania: {
     cachivache: {
       src: "/img/compania/cachivache-elenco-sillon-rojo.jpg",
-      alt: "El elenco de “Cachivache” junto a un sillón rojo, un teléfono antiguo y un vestido amarillo",
+      alt: "Los intérpretes de “Cachivache” con los cuerpos entrelazados sobre un sillón rojo y una alfombra",
       credit: "Moviendo Cultura",
     },
     vestigio: {
