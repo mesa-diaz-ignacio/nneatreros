@@ -189,6 +189,7 @@ Seguimiento sección por sección. Ninguna está cerrada todavía: cuando una qu
 
 | Fecha y hora | Cambio |
 |---|---|
+| 2026-12-13 17:50 | La fila «Martín Fierro de Oro de la Danza 2026» enlaza a la página propia `/premios/martin-fierro-de-oro-2026` («La historia del Oro», columna link de la planilla). Los links al propio sitio (`SITE.url`) abren en la misma pestaña y sin `rel`; los externos siguen igual. |
 | 2026-12-13 16:29 | SEO (Ola 1, 1.4 y 1.5): title «Premios y trayectoria: Martín Fierro de Oro 2026 · NNeatreros» y description nueva (Oro 2026, cuatro Martín Fierro 2025, Got Talent, Pre Cosquín, Danza Tu Danza). Open Graph completo con `pageMeta()` de `lib/seo.ts`: ya no pierde imagen, sitio, locale ni tipo al compartir. |
 | 2026-12-13 15:55 | Fotos listas para la pestaña Eventos de la planilla (ya cargadas en la planilla y en el seed): `public/img/eventos/martin-fierro-oro-2026.jpg` (la estatuilla en la alfombra roja, 1080×1350) y `public/img/eventos/apertura-martin-fierro-2026.jpg` (la apertura de la gala del 06/12, 360×640: el original de Instagram no viene más grande). Origen y crédito (@nneatreros_estudio) en `data/media-credits.json`. |
 | 2026-10-25 14:35 | (sin commitear) Revisión tablet: bloque «Próximamente» con los eventos que vienen y no son obras; Palmarés solo con resultados confirmados; Trayectoria se oculta si no hay eventos pasados; «Ver menos» con Lenis y «Ver más» a 44px. |

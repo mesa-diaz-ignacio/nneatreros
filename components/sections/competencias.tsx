@@ -4,6 +4,7 @@ import {
   formatFecha,
   yearOf,
 } from "@/lib/content";
+import { SITE } from "@/lib/site";
 import { ArrowIcon } from "../icons";
 import { Timeline } from "../timeline";
 
@@ -106,9 +107,14 @@ function Proximamente({ eventos }: { eventos: Evento[] }) {
               </h3>
               {e.link && (
                 <a
-                  href={e.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  // Los links al propio sitio (p. ej. la página del Oro) abren en la misma pestaña.
+                  {...(e.link.startsWith(`${SITE.url}/`)
+                    ? { href: e.link.slice(SITE.url.length) }
+                    : {
+                        href: e.link,
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                      })}
                   className="group -mb-2.5 mt-0.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-dorado hover:underline"
                 >
                   {e.linkTexto || "Ver más"}
