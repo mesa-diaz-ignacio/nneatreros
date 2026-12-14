@@ -20,6 +20,11 @@ import { SITE, whatsappLink } from "@/lib/site";
 
 type Props = { params: Promise<{ disciplina: string }> };
 
+// Las diez páginas se prerenderizan enteras (generateStaticParams). La página lee `params` fuera de
+// un <Suspense> para que un slug inexistente dé 404 de verdad (con Cache Components no hay
+// dynamicParams = false); por eso queda fuera de la validación de navegación instantánea.
+export const instant = false;
+
 export function generateStaticParams() {
   return DISCIPLINAS.map((d) => ({ disciplina: d.slug }));
 }
