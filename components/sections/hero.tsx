@@ -34,23 +34,23 @@ export function Hero() {
             </a>
           </span>
         </p>
-        <h1
-          id="hero-title"
-          className="afiche text-[clamp(3.6rem,10vw,8.5rem)] font-black"
-        >
+        {/* El titular grande es el lema y no dice qué es el estudio: el h1 es la bajada, con
+            las palabras que se buscan (como en #oro, ver PATRONES.md). El espacio entre las
+            líneas no se ve (son bloques) pero evita «paraconmover» en el texto plano. */}
+        <p className="afiche text-[clamp(3.6rem,10vw,8.5rem)] font-black">
           <span className="linea">
             <span style={i(1)}>Creamos para</span>
-          </span>
+          </span>{" "}
           <span className="linea">
             <span style={i(2)}>conmover.</span>
           </span>
-        </h1>
+        </p>
 
         <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-md text-lg text-papel/85">
+          <h1 id="hero-title" className="max-w-md text-lg text-papel/85">
             Danza, teatro y acrobacia en {SITE.address.locality}, desde{" "}
             {SITE.foundedYear}.
-          </p>
+          </h1>
           <Entrada
             href={whatsappLink(
               "¡Hola! Quiero hacer una consulta en NNeatreros.",

@@ -52,6 +52,8 @@ Tres voces, cada una con su trabajo. No se mezclan los trabajos.
 
 **Excepción, la escena del Oro (`#oro`):** el titular visual son las dos filas de afiche que corren detrás de la estatuilla («Martín Fierro *de Oro*», el énfasis en dorado), que son decorativas (`aria-hidden`). El h2 real es el rótulo de arriba, con estilo de kicker.
 
+**Hero de la home:** el lema grande («Creamos para conmover.») es un `<p>` con estilo de afiche; el h1 es la bajada («Danza, teatro y acrobacia en Morón, desde 2007.»), porque dice qué es el estudio y dónde. Se ven igual que antes.
+
 **Separadores:** `·` entre datos de una misma línea ("Kids · 7 a 12 años"); `/` en la nav y en los kickers con dos datos ("Certamen / Mayo 2025").
 
 ## 3. Estructura de una sección
