@@ -545,7 +545,7 @@ const rectaGuitarra = (y: number) => -0.07 + 0.092 * (y - 2.13);
  * cuello y se juntan casi al centro, a la altura del esternón. La costura sube por la recta de la
  * guitarra, se arrima al vértice y sigue por el borde de la V de su lado.
  */
-const ESCOTE = { y0: 3.97, y1: 4.23, x: 0.175, vertice: 0.04, quiebre: 3.5 };
+const ESCOTE = { y0: 3.97, y1: 4.23, x: 0.175, vertice: 0.055, quiebre: 3.58 };
 const costura = (y: number) =>
   y <= ESCOTE.quiebre
     ? rectaGuitarra(y)
@@ -622,56 +622,67 @@ function figura(): {
     [8, 0.13],
     [9, 0.04],
   ];
-  const brazo = (pts: [number, number, number][]) =>
-    banda(
+  // `mano` afina el brazo de la muñeca en adelante (1 = sin cambio).
+  const brazo = (pts: [number, number, number][], mano = 1) => {
+    const n = pts.length - 1;
+    return banda(
       pts.map((p) => new Vector3(...p)),
-      (f) => tramo(f * (pts.length - 1), SEMI),
-      (f) => tramo(f * (pts.length - 1), LOMO),
+      (f) =>
+        tramo(f * n, SEMI) * MathUtils.lerp(1, mano, escalon(f * n, 3.5, 5)),
+      (f) => tramo(f * n, LOMO),
       0.3,
-      (f) => tramo(f * (pts.length - 1), SURCO),
+      (f) => tramo(f * n, SURCO),
     );
+  };
   const pulgar = (pts: [number, number, number][]) =>
     banda(
       pts.map((p) => new Vector3(...p)),
       (f) => 0.042 - f * 0.03,
       (f) => 0.04 - f * 0.03,
     );
+  // Recorridos calcados sobre la foto con la cámara calibrada. El brazo de la izquierda de quien
+  // mira baja derecho al cruce y su mano, angosta, sigue por encima hasta pasar el mástil; el otro
+  // dobla el codo más abajo y entra casi acostado, ancho, por debajo.
   oro.push(
-    brazo([
-      [-0.42, 4.06, 0],
-      [-0.59, 3.98, 0.14],
-      [-0.56, 3.68, 0.34],
-      [-0.48, 3.34, 0.42],
-      [-0.36, 3.04, 0.46],
-      [-0.2, 2.82, 0.5],
-      [-0.09, 2.72, 0.53],
-      [0.02, 2.63, 0.55],
-      [0.11, 2.56, 0.55],
-      [0.17, 2.51, 0.47],
-    ]),
+    brazo(
+      [
+        [-0.42, 4.06, 0],
+        [-0.59, 3.98, 0.14],
+        [-0.56, 3.68, 0.34],
+        [-0.48, 3.34, 0.42],
+        [-0.37, 3.02, 0.46],
+        [-0.19, 2.75, 0.5],
+        [-0.08, 2.6, 0.53],
+        [0.04, 2.47, 0.55],
+        [0.14, 2.36, 0.55],
+        [0.2, 2.29, 0.5],
+      ],
+      0.66,
+    ),
     pulgar([
-      [-0.12, 2.83, 0.52],
-      [-0.02, 2.77, 0.575],
-      [0.06, 2.74, 0.57],
+      [-0.07, 2.69, 0.53],
+      [0.05, 2.59, 0.585],
+      [0.12, 2.51, 0.58],
     ]),
     brazo([
       [0.41, 4.06, 0],
       [0.58, 3.98, 0.14],
       [0.56, 3.68, 0.34],
-      [0.5, 3.34, 0.41],
-      [0.4, 3.04, 0.44],
-      [0.26, 2.84, 0.46],
-      [0.16, 2.76, 0.47],
-      [0.06, 2.69, 0.48],
-      [-0.03, 2.63, 0.48],
-      [-0.09, 2.59, 0.42],
+      [0.53, 3.3, 0.41],
+      [0.53, 2.95, 0.44],
+      [0.46, 2.76, 0.46],
+      [0.3, 2.63, 0.47],
+      [0.16, 2.54, 0.48],
+      [0.04, 2.46, 0.48],
+      [-0.04, 2.4, 0.44],
     ]),
     pulgar([
-      [0.24, 2.9, 0.47],
-      [0.15, 2.86, 0.515],
-      [0.09, 2.84, 0.51],
+      [0.31, 2.72, 0.49],
+      [0.21, 2.655, 0.535],
+      [0.15, 2.615, 0.525],
     ]),
   );
+
   // Guitarra entera, en diagonal sobre su recta: la caja abajo, cerca de los pies; el mástil con
   // trastes (la «escalera») sube apoyado sobre el cuerpo; y el clavijero termina entre las manos.
   const clavijero = new Vector3(rectaGuitarra(2.6), 2.6, 0.46);
@@ -689,7 +700,7 @@ function figura(): {
   // Clavijero de guitarra criolla: pala chata, apenas más ancha que el mástil y más larga que
   // ancha, echada hacia atrás respecto de él, con las dos ventanas y tres clavijas por lado. Sale
   // por encima de las manos siguiendo la recta de la guitarra.
-  const pala: [number, number, number] = [rectaGuitarra(2.7), 2.7, 0.5];
+  const pala: [number, number, number] = [rectaGuitarra(2.58), 2.58, 0.5];
   const giroPala: [number, number, number] = [-0.21, 0, inclinacion];
   const ventana = (x: number): P2[] => [
     [x - 0.02, 0.11],
@@ -719,15 +730,17 @@ function figura(): {
       giroPala,
     ),
   );
+  // Las clavijas van en el oro pulido y más claro de la cabeza, sin el grano de la fundición, para
+  // que se separen de la pala y se lean como botones.
   for (const lado of [-1, 1]) {
-    for (const alto of [0.13, 0.21, 0.29]) {
-      oro.push(
+    for (const alto of [0.12, 0.21, 0.3]) {
+      testa.push(
         poner(
           poner(
-            new IcosahedronGeometry(0.03, 0),
-            [lado * 0.152, alto, 0.022],
+            new IcosahedronGeometry(0.044, 1),
+            [lado * 0.163, alto, 0.026],
             [0, 0, 0],
-            [1.1, 0.8, 0.8],
+            [1.15, 0.85, 0.9],
           ),
           pala,
           giroPala,
@@ -779,7 +792,27 @@ function figura(): {
       asiento,
       giroCaja,
     ),
-    poner(poner(caja(0.26, 0.055, 0.06), [0, 0.2, 0.25]), asiento, giroCaja),
+  );
+  // El puente: una barra de lomo a dos aguas sobre la tapa, para que una de sus caras agarre luz.
+  const centroPuente = new Vector3(
+    asiento[0] - Math.sin(inclinacion) * 0.21,
+    asiento[1] + Math.cos(inclinacion) * 0.21,
+    asiento[2] + 0.23 + 0.004,
+  );
+  const travesPuente = new Vector3(
+    Math.cos(inclinacion),
+    Math.sin(inclinacion),
+    0,
+  );
+  oro.push(
+    banda(
+      [-0.14, 0, 0.14].map((d) =>
+        centroPuente.clone().addScaledVector(travesPuente, d),
+      ),
+      () => 0.045,
+      () => 0.034,
+      0.1,
+    ),
   );
   // El facón, paralelo al mástil.
   oro.push(
