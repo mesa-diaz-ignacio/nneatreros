@@ -45,7 +45,7 @@ export function Footer() {
           <Columna titulo="Secciones">
             {NAV.map((item) => (
               <li key={item.href}>
-                <Enlace href={item.href} className={LINK}>
+                <Enlace href={item.href} pagina={item.pagina} className={LINK}>
                   {item.label}
                 </Enlace>
               </li>

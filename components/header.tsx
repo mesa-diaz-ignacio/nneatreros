@@ -80,8 +80,15 @@ export function Header() {
     return () => io.disconnect();
   }, [enHome]);
 
-  const esActivo = (href: string) =>
-    href.startsWith("#") ? activo === href : pathname.startsWith(href);
+  const esActivo = ({ href, pagina }: { href: string; pagina?: string }) =>
+    href.startsWith("#")
+      ? enHome
+        ? activo === href
+        : pagina !== undefined && pathname.startsWith(pagina)
+      : pathname.startsWith(href);
+  // En la home un ancla resaltada es la sección a la vista; fuera, la página en la que estás.
+  const actual = (item: { href: string }) =>
+    item.href.startsWith("#") && enHome ? "location" : "page";
 
   // Abre con la animación de CSS (dialog[open]); al cerrar marca data-cerrando, espera que termine
   // y recién ahí cierra. Lenis se frena con el menú abierto para que la rueda no mueva el fondo.
@@ -174,15 +181,10 @@ export function Header() {
                 <li>
                   <Enlace
                     href={item.href}
-                    aria-current={
-                      esActivo(item.href)
-                        ? item.href.startsWith("#")
-                          ? "location"
-                          : "page"
-                        : undefined
-                    }
+                    pagina={item.pagina}
+                    aria-current={esActivo(item) ? actual(item) : undefined}
                     className={`inline-flex h-11 items-center underline-offset-[5px] decoration-2 transition-colors hover:underline ${
-                      esActivo(item.href)
+                      esActivo(item)
                         ? oscuro
                           ? "text-dorado"
                           : "text-caramelo"
@@ -256,8 +258,9 @@ export function Header() {
                 <li key={item.href} className="border-b border-papel/15">
                   <Enlace
                     href={item.href}
+                    pagina={item.pagina}
                     aria-current={
-                      !item.href.startsWith("#") && esActivo(item.href)
+                      esActivo(item) && actual(item) === "page"
                         ? "page"
                         : undefined
                     }

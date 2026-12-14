@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const CAMINOS = [
   {
-    href: "/#clases",
+    href: "/clases",
     label: "Clases y horarios",
     detalle: "Danza, teatro y acrobacia para todas las edades",
   },

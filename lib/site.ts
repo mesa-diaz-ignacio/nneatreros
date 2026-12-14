@@ -35,14 +35,17 @@ export const SITE = {
   mapsQuery: "Belgrano 129, Morón, Buenos Aires, Argentina",
 } as const;
 
-// "#ancla" = sección de la home; "/ruta" = página propia (para no alargar la home).
-export const NAV = [
-  { href: "#historia", label: "Nuestra historia" },
-  { href: "#clases", label: "Clases" },
-  { href: "#compania", label: "Compañía" },
-  { href: "/competencias", label: "Competencias y eventos" },
-  { href: "/conocenos", label: "Conocenos" },
-] as const;
+// "#ancla" = sección de la home; "/ruta" = página propia (para no alargar la home). `pagina`: la
+// sección tiene además una página propia; en la home el ítem baja a la sección y fuera de la home
+// lleva a la página (y se resalta en ella y sus subpáginas).
+export const NAV: readonly { href: string; label: string; pagina?: string }[] =
+  [
+    { href: "#historia", label: "Nuestra historia" },
+    { href: "#clases", label: "Clases", pagina: "/clases" },
+    { href: "#compania", label: "Compañía", pagina: "/compania-nnea" },
+    { href: "/competencias", label: "Competencias y eventos" },
+    { href: "/conocenos", label: "Conocenos" },
+  ];
 
 export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${SITE.whatsapp}`;
