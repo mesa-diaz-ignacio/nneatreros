@@ -38,7 +38,10 @@ export function Oro() {
             className="relative mt-6 h-[min(78svh,40rem)] group-data-[pin]:mt-4 group-data-[pin]:h-auto group-data-[pin]:flex-1"
           >
             {/* Cañón de luz desde arriba y su reflejo en el piso */}
-            <div aria-hidden="true" className="oro-luz absolute inset-x-0 -top-28 bottom-0" />
+            <div
+              aria-hidden="true"
+              className="oro-luz absolute inset-x-0 -top-28 bottom-0"
+            />
 
             {/* Dos filas de afiche que corren en sentidos opuestos detrás de la estatuilla */}
             <div
@@ -71,7 +74,7 @@ export function Oro() {
           </div>
 
           {/* La página del premio: link interno, con la forma del link del hero */}
-          <p className="mt-4 mb-20 px-4 text-center group-data-[pin]:mt-1 group-data-[pin]:mb-0">
+          <p className="relative z-10 mt-4 mb-20 px-4 text-center group-data-[pin]:mt-1 group-data-[pin]:mb-0">
             <Link
               href="/premios/martin-fierro-de-oro-2026"
               className="group/historia kicker inline-flex min-h-11 items-center gap-2 text-dorado"

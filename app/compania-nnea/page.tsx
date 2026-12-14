@@ -16,7 +16,7 @@ import {
   theaterEvent,
 } from "@/lib/funciones";
 import { IMG } from "@/lib/images";
-import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
+import { NODO_ESTUDIO, pageMeta } from "@/lib/seo";
 import { instagramUrl, SITE, whatsappLink } from "@/lib/site";
 
 const PATH = "/compania-nnea";
@@ -241,7 +241,7 @@ export default async function CompaniaPage() {
                 <p className="kicker text-caramelo">Las obras</p>
                 <h2
                   id="obras-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Danza teatro{" "}
                   <em className="text-caramelo not-italic">de autor.</em>
@@ -319,7 +319,7 @@ export default async function CompaniaPage() {
                 <p className="kicker text-caramelo">El camino / Desde 2022</p>
                 <h2
                   id="camino-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   De Ovejas Negras{" "}
                   <em className="text-caramelo not-italic">a NNEA.</em>
@@ -352,7 +352,7 @@ export default async function CompaniaPage() {
                 <p className="kicker text-caramelo">En escena</p>
                 <h2
                   id="funciones-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Lo que <em className="text-caramelo not-italic">viene.</em>
                 </h2>
@@ -424,7 +424,7 @@ export default async function CompaniaPage() {
               <p className="kicker text-caramelo">
                 {SITE.address.street} / {SITE.address.locality}
               </p>
-              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)]">
+              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)] text-balance">
                 La compañía trabaja en el estudio.
               </h2>
               <p className="mt-6 max-w-2xl leading-relaxed text-tinta-suave">

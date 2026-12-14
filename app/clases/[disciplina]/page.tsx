@@ -15,7 +15,7 @@ import {
 } from "@/lib/content";
 import { getContent } from "@/lib/data";
 import { clasesDe, DISCIPLINAS, getDisciplina } from "@/lib/disciplinas";
-import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
+import { NODO_ESTUDIO, pageMeta } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 type Props = { params: Promise<{ disciplina: string }> };
@@ -254,7 +254,7 @@ export default async function DisciplinaPage({ params }: Props) {
               <p className="kicker text-caramelo">De qué se trata</p>
               <h2
                 id="de-que-se-trata-title"
-                className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
               >
                 {d.texto.antes}{" "}
                 <em className="text-caramelo not-italic">{d.texto.em}</em>
@@ -291,7 +291,7 @@ export default async function DisciplinaPage({ params }: Props) {
                 <p className="kicker text-caramelo">Horarios</p>
                 <h2
                   id="horarios-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Días y <em className="text-caramelo not-italic">grupos.</em>
                 </h2>
@@ -319,7 +319,7 @@ export default async function DisciplinaPage({ params }: Props) {
                 <p className="kicker text-caramelo">Preguntas frecuentes</p>
                 <h2
                   id="preguntas-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Antes de{" "}
                   <em className="text-caramelo not-italic">anotarte.</em>
@@ -365,7 +365,7 @@ export default async function DisciplinaPage({ params }: Props) {
             <div className="mt-24">
               <div data-reveal>
                 <p className="kicker text-caramelo">Seguí mirando</p>
-                <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)]">
+                <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)] text-balance">
                   Otras clases del estudio.
                 </h2>
               </div>
@@ -393,7 +393,7 @@ export default async function DisciplinaPage({ params }: Props) {
               <p className="kicker text-caramelo">
                 {SITE.address.street} / {SITE.address.locality}
               </p>
-              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)]">
+              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)] text-balance">
                 Vení a probar una clase.
               </h2>
               <p className="mt-6 max-w-2xl leading-relaxed text-tinta-suave">

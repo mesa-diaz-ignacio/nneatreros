@@ -4,7 +4,7 @@ import { Entrada } from "@/components/entrada";
 import { ArrowIcon } from "@/components/icons";
 import { IndicePrensa, type Nota } from "@/components/indice-prensa";
 import { PageShell } from "@/components/page-shell";
-import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
+import { NODO_ESTUDIO, pageMeta } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 const PATH = "/premios/martin-fierro-de-oro-2026";
@@ -247,7 +247,7 @@ export default function MartinFierroDeOroPage() {
                 <p className="kicker text-caramelo">6 y 7 de diciembre</p>
                 <h2
                   id="las-dos-noches-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Dos noches,{" "}
                   <em className="text-caramelo not-italic">un Oro.</em>
@@ -365,7 +365,7 @@ export default function MartinFierroDeOroPage() {
                 <p className="kicker text-caramelo">El camino / 2025</p>
                 <h2
                   id="el-camino-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Antes del Oro,{" "}
                   <em className="text-caramelo not-italic">
@@ -470,7 +470,7 @@ export default function MartinFierroDeOroPage() {
                 <p className="kicker text-caramelo">En los medios</p>
                 <h2
                   id="en-la-prensa-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Lo que dijo{" "}
                   <em className="text-caramelo not-italic">la prensa.</em>
@@ -490,7 +490,7 @@ export default function MartinFierroDeOroPage() {
               <p className="kicker text-caramelo">
                 {SITE.address.street} / {SITE.address.locality}
               </p>
-              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)]">
+              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)] text-balance">
                 Vení a bailar con nosotros.
               </h2>
               <p className="mt-6 max-w-2xl leading-relaxed text-tinta-suave">

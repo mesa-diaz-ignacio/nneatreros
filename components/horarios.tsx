@@ -181,18 +181,25 @@ export function Horarios({
 
   return (
     <div>
-      <div className="flex flex-col gap-4 border-y border-cafe/15 py-5 lg:flex-row lg:items-end lg:justify-between">
-        <fieldset className="min-w-0">
-          <legend className="kicker mb-3 text-caramelo">¿Para quién?</legend>
-          <Segmented
-            opciones={[ALL, ...grupos].map((g) => ({
-              value: g,
-              label: g === ALL ? "Todas las edades" : g,
-            }))}
-            value={grupo}
-            onChange={setGrupo}
-          />
-        </fieldset>
+      <div
+        className={`flex flex-col gap-4 border-y border-cafe/15 py-5 lg:flex-row lg:items-end lg:justify-between ${
+          grupos.length === 0 && sinDisciplina ? "hidden" : ""
+        }`}
+      >
+        {/* Sin grupos propios (p. ej. una disciplina para todas las edades) no hay nada que filtrar. */}
+        {grupos.length > 0 && (
+          <fieldset className="min-w-0">
+            <legend className="kicker mb-3 text-caramelo">¿Para quién?</legend>
+            <Segmented
+              opciones={[ALL, ...grupos].map((g) => ({
+                value: g,
+                label: g === ALL ? "Todas las edades" : g,
+              }))}
+              value={grupo}
+              onChange={setGrupo}
+            />
+          </fieldset>
+        )}
         {!sinDisciplina && (
           <div className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
             <label

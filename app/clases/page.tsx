@@ -6,7 +6,7 @@ import { PageShell } from "@/components/page-shell";
 import { GRUPOS } from "@/lib/content";
 import { getContent } from "@/lib/data";
 import { clasesDe, DISCIPLINAS_HUB } from "@/lib/disciplinas";
-import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
+import { NODO_ESTUDIO, pageMeta } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 const PATH = "/clases";
@@ -142,7 +142,7 @@ export default async function ClasesPage() {
               <p className="kicker text-caramelo">Disciplinas</p>
               <h2
                 id="disciplinas-title"
-                className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
               >
                 Elegí <em className="text-caramelo not-italic">tu clase.</em>
               </h2>
@@ -172,7 +172,7 @@ export default async function ClasesPage() {
               <p className="kicker text-caramelo">Horarios</p>
               <h2
                 id="horarios-title"
-                className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
               >
                 Grilla <em className="text-caramelo not-italic">semanal.</em>
               </h2>
@@ -189,7 +189,7 @@ export default async function ClasesPage() {
             <p className="kicker text-caramelo">
               {SITE.address.street} / {SITE.address.locality}
             </p>
-            <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)]">
+            <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)] text-balance">
               ¿No sabés por dónde empezar?
             </h2>
             <p className="mt-6 max-w-2xl leading-relaxed text-tinta-suave">

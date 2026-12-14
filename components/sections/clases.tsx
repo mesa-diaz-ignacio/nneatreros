@@ -20,7 +20,7 @@ const FORMACION: CardApilada[] = [
         )}
         target="_blank"
         rel="noopener noreferrer"
-        className="-my-3 inline-flex items-center gap-2 py-3 text-sm font-semibold text-dorado hover:underline"
+        className="-my-3 inline-flex min-h-11 items-center gap-2 py-3 text-sm font-semibold text-dorado hover:underline"
       >
         Consultar por el próximo Preludio
         <ArrowIcon className="size-4" />
@@ -96,15 +96,15 @@ export function Clases({ clases }: { clases: Clase[] }) {
           <Horarios clases={clases} />
           {/* Links a las páginas de cada disciplina: les dan enlace interno desde la home. */}
           <nav aria-label="Clases por disciplina" className="mt-10" data-reveal>
-            <p className="kicker text-tinta-suave">Cada clase en detalle</p>
+            <p className="kicker text-caramelo">Cada clase en detalle</p>
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
               {DISCIPLINAS_HUB.map((d) => (
                 <li key={d.slug}>
                   <Link
                     href={`/clases/${d.slug}`}
-                    className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-caramelo first-letter:uppercase hover:underline"
+                    className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-caramelo hover:underline"
                   >
-                    {d.nombre}
+                    {d.nombre.charAt(0).toUpperCase() + d.nombre.slice(1)}
                     <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </li>

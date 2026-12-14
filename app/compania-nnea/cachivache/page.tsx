@@ -15,7 +15,7 @@ import {
   ID_ESTUDIO,
   theaterEvent,
 } from "@/lib/funciones";
-import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
+import { NODO_ESTUDIO, pageMeta } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 const COMPANIA = "/compania-nnea";
@@ -224,7 +224,10 @@ export default async function CachivachePage() {
           <div className="mx-auto max-w-7xl px-4 pt-32 pb-24 sm:px-6 lg:px-10 lg:pt-40 lg:pb-32">
             <header data-reveal>
               <p className="kicker text-dorado">
-                <Link href={COMPANIA} className="hover:underline">
+                <Link
+                  href={COMPANIA}
+                  className="-my-3.5 inline-flex min-h-11 items-center hover:underline"
+                >
                   NNEA Danza Teatro
                 </Link>{" "}
                 <span className="text-dorado/60">/</span> 2026
@@ -291,7 +294,7 @@ export default async function CachivachePage() {
                 <p className="kicker text-caramelo">La obra</p>
                 <h2
                   id="la-obra-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   La memoria{" "}
                   <em className="text-caramelo not-italic">de los objetos.</em>
@@ -398,7 +401,7 @@ export default async function CachivachePage() {
                 <p className="kicker text-caramelo">Funciones / 2026</p>
                 <h2
                   id="funciones-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   De Playa del Carmen{" "}
                   <em className="text-caramelo not-italic">al Abasto.</em>
@@ -431,7 +434,7 @@ export default async function CachivachePage() {
                 <p className="kicker text-caramelo">En los medios</p>
                 <h2
                   id="en-la-prensa-title"
-                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black"
+                  className="afiche mt-4 text-[clamp(3.2rem,6.4vw,5.5rem)] font-black text-balance"
                 >
                   Lo que dijo{" "}
                   <em className="text-caramelo not-italic">la prensa.</em>
@@ -448,7 +451,7 @@ export default async function CachivachePage() {
 
             <div className="mt-24" data-reveal>
               <p className="kicker text-caramelo">La compañía</p>
-              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)]">
+              <h2 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)] text-balance">
                 Detrás de la obra, NNEA.
               </h2>
               <p className="mt-6 max-w-2xl leading-relaxed text-tinta-suave">
