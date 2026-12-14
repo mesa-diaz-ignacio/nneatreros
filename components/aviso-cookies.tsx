@@ -43,16 +43,19 @@ export function AvisoCookies() {
   return (
     <section
       aria-labelledby="aviso-cookies-titulo"
-      className="aviso-cookies fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 rounded-3xl bg-cafe-hondo/75 p-5 text-papel shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_0_0_1px_rgb(255_255_255/0.08),0_12px_40px_rgb(0_0_0/0.35)] backdrop-blur-xl backdrop-saturate-150 sm:right-auto sm:bottom-6 sm:left-6 sm:max-w-sm"
+      className="aviso-cookies fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 rounded-3xl bg-cafe-hondo/75 p-5 text-papel shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_0_0_1px_rgb(255_255_255/0.08),0_12px_40px_rgb(0_0_0/0.35)] backdrop-blur-xl backdrop-saturate-150 sm:right-auto sm:bottom-6 sm:left-6 sm:flex sm:w-[min(46rem,calc(100vw-3rem))] sm:items-center sm:gap-6 sm:py-4 sm:pr-4 sm:pl-6"
     >
-      <p id="aviso-cookies-titulo" className="kicker text-dorado">
-        Cookies
-      </p>
-      <p className="mt-2 text-[0.95rem] leading-relaxed text-papel/85">
-        Usamos Google Analytics para saber cuánta gente visita el sitio y qué
-        secciones le interesan. No sabemos quién sos: solo vemos totales.
-      </p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      {/* En pantallas anchas es una franja baja: texto a la izquierda y botones a la derecha. */}
+      <div className="min-w-0 sm:flex-1">
+        <p id="aviso-cookies-titulo" className="kicker text-dorado">
+          Cookies
+        </p>
+        <p className="mt-1.5 text-[0.95rem] leading-relaxed text-papel/85 sm:leading-snug">
+          Usamos Google Analytics para saber cuánta gente visita el sitio y qué
+          secciones le interesan. No sabemos quién sos: solo vemos totales.
+        </p>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-0 sm:w-60 sm:shrink-0">
         <button
           type="button"
           onClick={() => elegir("no")}
