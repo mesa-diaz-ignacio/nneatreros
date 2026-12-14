@@ -64,12 +64,20 @@ export function HeroVideo({
   }, [variant, allowed, blocked]);
 
   const showVideo = variant !== null && allowed && !blocked;
+  // Cada póster existe también en WebP (menos de la mitad de peso); el JPG queda de respaldo.
+  const webp = (src: string) => src.replace(/\.jpe?g$/, ".webp");
 
   return (
     <>
       {/* Póster como imagen real: es el LCP, se ve antes de hidratar y si el video no carga. */}
       <picture>
+        <source
+          media={PORTRAIT_MQ}
+          srcSet={webp(posterMobile)}
+          type="image/webp"
+        />
         <source media={PORTRAIT_MQ} srcSet={posterMobile} />
+        <source srcSet={webp(posterDesktop)} type="image/webp" />
         <img
           src={posterDesktop}
           alt=""
@@ -87,7 +95,8 @@ export function HeroVideo({
           loop
           playsInline
           preload="metadata"
-          poster={variant === "mobile" ? posterMobile : posterDesktop}
+          // El mismo WebP que ya bajó el <picture>: así no se descarga el póster dos veces.
+          poster={webp(variant === "mobile" ? posterMobile : posterDesktop)}
           aria-hidden="true"
           tabIndex={-1}
         />

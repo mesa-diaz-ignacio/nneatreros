@@ -34,7 +34,14 @@ export function Entrada({
       <span
         aria-hidden="true"
         className={`entrada-fondo absolute inset-0 transition-colors duration-300 ${t.bg}`}
-      />
+      >
+        {/* Grano de papel encima del color, para que no se vea como un rectángulo plano.
+            SVG en línea (filtro #grano en layout.tsx) y no un background-image: como imagen,
+            Chrome tomaba al botón del hero como LCP y lo medía recién al decodificarla. */}
+        <svg aria-hidden="true" className="absolute inset-0 size-full opacity-50">
+          <rect width="100%" height="100%" filter="url(#grano)" />
+        </svg>
+      </span>
       <span className="relative flex w-[var(--talon)] shrink-0 items-center justify-center">
         <WhatsAppIcon
           className={`${s.icon} transition-transform duration-300 group-hover:-rotate-12`}

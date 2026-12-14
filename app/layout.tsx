@@ -14,6 +14,9 @@ const fraunces = Fraunces({
   axes: ["SOFT", "WONK", "opsz"],
   style: ["normal", "italic"],
   display: "swap",
+  // No está en la primera pantalla y sus dos archivos pesan ~270 KB: precargados competían en
+  // mobile con lo que sí se ve primero. Se descarga sola cuando aparece texto en serif.
+  preload: false,
 });
 
 // Condensada de afiche: todos los títulos, navbar y entradas.
@@ -89,6 +92,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-dvh">
+        {/* Filtro del grano de las entradas (components/entrada.tsx). Sin display:none: así
+            algunos navegadores dejan de resolver url(#grano). */}
+        <svg aria-hidden="true" width="0" height="0" className="absolute">
+          <filter id="grano">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency=".9"
+              numOctaves="2"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix values="0 0 0 0 .26 0 0 0 0 .16 0 0 0 0 .09 0 0 0 .08 0" />
+          </filter>
+        </svg>
         <SmoothScroll />
         {children}
       </body>
