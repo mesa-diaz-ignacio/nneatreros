@@ -762,8 +762,8 @@ function figura(): {
     );
   }
   // Caja con silueta de guitarra, toda en facetas: lóbulo inferior más ancho, cintura marcada y
-  // lóbulo superior más chico, con un aro grueso que se ve de perfil y el puente como una barra
-  // fina. Sin boca, metida en el chiripá cerca de los pies.
+  // lóbulo superior más chico, con un aro grueso que se ve de perfil. Lisa, sin puente ni boca
+  // (como la real), metida en el chiripá cerca de los pies.
   const MEDIA: P2[] = [
     [0.1, 0],
     [0.2, 0.035],
@@ -791,27 +791,6 @@ function figura(): {
       ),
       asiento,
       giroCaja,
-    ),
-  );
-  // El puente: una barra de lomo a dos aguas sobre la tapa, para que una de sus caras agarre luz.
-  const centroPuente = new Vector3(
-    asiento[0] - Math.sin(inclinacion) * 0.21,
-    asiento[1] + Math.cos(inclinacion) * 0.21,
-    asiento[2] + 0.23 + 0.004,
-  );
-  const travesPuente = new Vector3(
-    Math.cos(inclinacion),
-    Math.sin(inclinacion),
-    0,
-  );
-  oro.push(
-    banda(
-      [-0.14, 0, 0.14].map((d) =>
-        centroPuente.clone().addScaledVector(travesPuente, d),
-      ),
-      () => 0.045,
-      () => 0.034,
-      0.1,
     ),
   );
   // El facón, paralelo al mástil.
