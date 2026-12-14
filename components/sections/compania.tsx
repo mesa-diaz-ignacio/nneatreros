@@ -134,7 +134,7 @@ export function Compania({ funciones }: { funciones: Evento[] }) {
               size="sm"
               className="mt-6"
             >
-              Avisarme de audiciones
+              Contactanos
             </Entrada>
           </div>
         </div>

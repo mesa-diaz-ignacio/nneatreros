@@ -393,7 +393,7 @@ function EmptyState({ text }: { text: string }) {
         tono="cafe"
         className="mt-5"
       >
-        Consultar horarios
+        Contactanos
       </Entrada>
     </div>
   );
