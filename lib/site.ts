@@ -17,7 +17,7 @@ export const SITE = {
   legalName: "NNeatreros Estudio de Danza Teatro y Acrobacia",
   tagline: "Danza, teatro y acrobacia en Morón",
   description:
-    "Estudio de danza, teatro y acrobacia en Morón, ganador del Martín Fierro de Oro de la Danza 2026. Clases de baile, telas y teatro para chicos, adolescentes y adultos desde 2007.",
+    "Estudio de danza, teatro y acrobacia en Morón, ganador del Martín Fierro de Oro de la Danza 2026. Clases de baile, telas y teatro para todas las edades.",
   url: siteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   foundedYear: 2007,
   whatsapp: "5491172220570",

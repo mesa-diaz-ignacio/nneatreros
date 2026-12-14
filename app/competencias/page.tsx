@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Premios y trayectoria: Martín Fierro de Oro 2026",
   description:
-    "Martín Fierro de Oro de la Danza 2026, cuatro Martín Fierro 2025, final de Got Talent Argentina, Pre Cosquín y el Mundial de Danza Tu Danza: la trayectoria de NNeatreros.",
+    "Martín Fierro de Oro de la Danza 2026, cuatro Martín Fierro 2025, final de Got Talent Argentina, Pre Cosquín y Danza Tu Danza: la trayectoria de NNeatreros.",
   path: "/competencias",
 });
 
