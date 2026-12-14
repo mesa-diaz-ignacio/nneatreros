@@ -23,11 +23,11 @@ const PARALLAX_MQ =
 */
 const LUGARES = [
   {
-    className: "lg:top-[3%] lg:left-[-1.5%] lg:w-[17%]",
+    className: "lg:top-[3%] lg:left-[1.5%] lg:w-[17%]",
     giro: -10,
     speed: -40,
   },
-  { className: "lg:top-[11%] lg:left-[15%] lg:w-[16%]", giro: 12, speed: -20 },
+  { className: "lg:top-[11%] lg:left-[16%] lg:w-[16%]", giro: 12, speed: -20 },
   { className: "lg:top-[2%] lg:left-[33%] lg:w-[14%]", giro: -5, speed: -50 },
   { className: "lg:top-[5%] lg:left-[50%] lg:w-[12.5%]", giro: 6, speed: -30 },
   // Got Talent 2023: la más grande, abajo a la izquierda, espejando a la última.
