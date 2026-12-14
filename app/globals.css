@@ -606,8 +606,9 @@ details > summary::-webkit-details-marker {
 /*
   Martín Fierro de Oro (components/sections/oro.tsx + escena-oro.tsx). EscenaOro escribe en --p el
   avance del scroll (0 a 1); --sube es la primera parte de ese avance, en la que la estatuilla
-  sale de la oscuridad y llega a la luz. Sin data-vivo (sin JS o con movimiento reducido) todo
-  queda en su estado final: estatuilla arriba, iluminada y con las fichas a la vista.
+  sale de la oscuridad y llega a la luz. La estatuilla 3D (components/estatuilla-3d.tsx) lee el
+  mismo --p para girar y encenderse. Sin data-vivo (sin JS o con movimiento reducido) todo
+  queda en su estado final: estatuilla arriba, iluminada y de frente.
 */
 .oro {
   --p: 1;
@@ -617,7 +618,7 @@ details > summary::-webkit-details-marker {
   --p: 0;
 }
 .oro[data-pin] {
-  height: 260svh;
+  height: 220svh;
 }
 .oro[data-pin] [data-sticky] {
   position: sticky;
@@ -658,7 +659,8 @@ details > summary::-webkit-details-marker {
   transform: translate3d(0, calc((1 - var(--sube)) * 30%), 0)
     scale(calc(0.86 + var(--sube) * 0.14));
 }
-/* Sombra y brillo recortados con la silueta de la estatuilla (máscara chica, 300px). */
+/* Sombra y brillo recortados con la silueta de la estatuilla (máscara chica, 300px). Van solo con
+   la foto (mientras carga el 3D o como reemplazo): con la estatuilla 3D girando no calzan. */
 .oro-sombra,
 .oro-brillo {
   pointer-events: none;
@@ -695,18 +697,4 @@ details > summary::-webkit-details-marker {
 }
 .oro[data-vivo] .oro-brillo::before {
   will-change: transform;
-}
-.oro[data-vivo] [data-umbral] {
-  opacity: 0;
-  translate: 0 1.25rem;
-  transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.oro[data-vivo]:not([data-pin]) [data-umbral] {
-  transition-delay: calc(var(--i, 0) * 80ms);
-}
-.oro[data-vivo] [data-umbral][data-on] {
-  opacity: 1;
-  translate: 0 0;
 }

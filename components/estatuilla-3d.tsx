@@ -55,8 +55,10 @@ type Props = {
  * que tener alto y la proporción de la foto (455/1190): de frente, la estatuilla entra justo.
  *
  * Con el avance sube y se enciende (primer 30%), da una vuelta completa desde -35° y termina de
- * frente. three se baja recién cuando el contenedor se acerca a la pantalla y solo se dibuja
- * mientras está a la vista y algo cambió. Con movimiento reducido queda quieta, de frente y encendida.
+ * frente. three se baja recién cuando el contenedor se acerca a la pantalla. No hay bucle
+ * permanente: se dibuja mientras está a la vista, con la pestaña visible, y solo hasta que el
+ * avance y el puntero se asientan; lo despiertan un cambio de `--p`, de las props o del puntero.
+ * Con movimiento reducido queda quieta, de frente y encendida.
  */
 export function Estatuilla3D({
   progreso,
@@ -87,6 +89,12 @@ export function Estatuilla3D({
     onFallback,
   });
   vivo.current = { progreso, giroExtra, ascenso, puntero, onLista, onFallback };
+  const despertar = useRef<() => void>(null);
+  // Las props entran por `vivo`: acá solo se pide un cuadro cuando alguna cambia.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: son el disparador, no se leen
+  useEffect(() => {
+    despertar.current?.();
+  }, [progreso, giroExtra, ascenso, puntero]);
 
   useEffect(() => {
     const el = caja.current;
@@ -113,6 +121,7 @@ export function Estatuilla3D({
     const enEscena = !!el.closest(".oro-estatuilla");
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
     const conMouse = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const tactil = window.matchMedia("(pointer: coarse)");
 
     const fallar = () => {
       if (muerto) return;
@@ -136,8 +145,11 @@ export function Estatuilla3D({
 
     const cuadro = (ahora: number) => {
       raf = 0;
-      if (!escena || !visible) return;
-      const dt = Math.min(0.1, (ahora - anterior) / 1000 || 0.016);
+      if (!escena || !visible || document.hidden) return;
+      // El primer cuadro después de una pausa cuenta como uno normal.
+      const dt = anterior
+        ? Math.min(0.1, Math.max(0.001, (ahora - anterior) / 1000))
+        : 0.016;
       anterior = ahora;
 
       const meta = leerAvance();
@@ -147,13 +159,18 @@ export function Estatuilla3D({
       const usarPuntero =
         vivo.current.puntero && conMouse.matches && !quieto.matches;
       const kp = 1 - Math.exp(-dt * 5);
-      px += ((usarPuntero ? metaX : 0) - px) * kp;
-      py += ((usarPuntero ? metaY : 0) - py) * kp;
+      const mx = usarPuntero ? metaX : 0;
+      const my = usarPuntero ? metaY : 0;
+      px += (mx - px) * kp;
+      py += (my - py) * kp;
+      if (Math.abs(mx - px) < 0.0005) px = mx;
+      if (Math.abs(my - py) < 0.0005) py = my;
 
       // En desktop la escena queda fija y el giro ocupa casi todo el recorrido; en mobile el
-      // escenario cruza la pantalla, así que gira mientras está en el centro.
+      // escenario cruza la pantalla: gira mientras entra y llega de frente cuando todavía se ve
+      // entera (en un teléfono eso pasa con el avance entre 0,43 y 0,54).
       const fija = !oro || oro.hasAttribute("data-pin");
-      const [desde, hasta] = fija ? [0.04, 0.86] : [0.14, 0.64];
+      const [desde, hasta] = fija ? [0.04, 0.86] : [0.12, 0.52];
       const vuelta = suave(clamp01((p - desde) / (hasta - desde)));
       const interno = vivo.current.ascenso ?? !enEscena;
       const giro = ((vuelta - 1) * 395 + vivo.current.giroExtra) * GRADOS;
@@ -176,11 +193,17 @@ export function Estatuilla3D({
           vivo.current.onLista?.();
         }
       }
-      raf = requestAnimationFrame(cuadro);
+      // Sigue solo mientras algo se está asentando. Un ref de avance no avisa cuando cambia:
+      // en ese caso hay que mirarlo en cada cuadro.
+      const asentado = p === meta && px === mx && py === my;
+      const dado = vivo.current.progreso;
+      if (!asentado || (dado && typeof dado !== "number")) {
+        raf = requestAnimationFrame(cuadro);
+      }
     };
     const andar = () => {
-      if (!raf && escena && visible) {
-        anterior = performance.now();
+      if (!raf && escena && visible && !document.hidden) {
+        anterior = 0;
         raf = requestAnimationFrame(cuadro);
       }
     };
@@ -204,6 +227,8 @@ export function Estatuilla3D({
         escena = modulo.crearEscena(canvas, {
           edicion,
           calce,
+          // En pantallas táctiles (densidad 3 en los teléfonos) alcanza con 1,5.
+          dprMax: tactil.matches && !calce ? 1.5 : 2,
         });
         medir();
       } catch {
@@ -240,9 +265,20 @@ export function Estatuilla3D({
       if (ev.pointerType !== "mouse") return;
       metaX = (ev.clientX / window.innerWidth) * 2 - 1;
       metaY = (ev.clientY / window.innerHeight) * 2 - 1;
+      andar();
     };
     window.addEventListener("pointermove", mover, { passive: true });
     quieto.addEventListener("change", pedir);
+    // EscenaOro escribe `--p` (y `data-pin`) en `.oro`: cada cambio pide un cuadro.
+    const avance = new MutationObserver(andar);
+    if (oro) {
+      avance.observe(oro, {
+        attributes: true,
+        attributeFilter: ["style", "data-pin", "data-vivo"],
+      });
+    }
+    document.addEventListener("visibilitychange", andar);
+    despertar.current = andar;
 
     return () => {
       muerto = true;
@@ -253,6 +289,9 @@ export function Estatuilla3D({
       canvas.removeEventListener("webglcontextlost", perdido);
       window.removeEventListener("pointermove", mover);
       quieto.removeEventListener("change", pedir);
+      avance.disconnect();
+      document.removeEventListener("visibilitychange", andar);
+      despertar.current = null;
       escena?.dispose();
       escena = null;
     };

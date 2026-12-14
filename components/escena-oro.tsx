@@ -3,8 +3,8 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { getLenis } from "./smooth-scroll";
 
-// Se fija solo en pantallas anchas y apaisadas: en un iPad Pro vertical (1024×1366) las fichas
-// pisarían la estatuilla, y la versión apilada funciona mejor. Con movimiento reducido, nada.
+// Se fija solo en pantallas anchas y apaisadas: en vertical (iPad Pro, 1024×1366) la versión en
+// flujo funciona mejor. Con movimiento reducido, nada.
 const PIN_MQ =
   "(min-width: 1024px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)";
 const MOTION_MQ = "(prefers-reduced-motion: no-preference)";
@@ -17,8 +17,7 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 /**
  * Escena del Martín Fierro de Oro (components/sections/oro.tsx). Escribe el avance del scroll
  * en `--p` (0 a 1) y el CSS de `.oro` lo usa para subir la estatuilla hacia la luz, correr las
- * filas de texto y pasarle el brillo. Las fichas con `data-umbral` se encienden (`data-on`)
- * cuando el avance pasa su umbral.
+ * filas de texto y girar la estatuilla 3D (que lee el mismo `--p`).
  *
  * En desktop apaisado (`data-pin`) la escena queda fija mientras se scrollea su alto; en el resto
  * acompaña el paso del escenario por la pantalla. Sin JS o con movimiento reducido no lleva
@@ -38,9 +37,6 @@ export function EscenaOro({
     if (!el) return;
     const sticky = el.querySelector<HTMLElement>("[data-sticky]");
     const escenario = el.querySelector<HTMLElement>("[data-escenario]");
-    const fichas = Array.from(
-      el.querySelectorAll<HTMLElement>("[data-umbral]"),
-    );
     if (!sticky || !escenario) return;
     const pin = window.matchMedia(PIN_MQ);
     const motion = window.matchMedia(MOTION_MQ);
@@ -54,26 +50,17 @@ export function EscenaOro({
       if (!el.hasAttribute("data-vivo")) return;
       const vh = window.innerHeight;
       let p: number;
-      let encendidas: boolean[];
       if (el.hasAttribute("data-pin")) {
         // Con el alto real del sticky (100svh) y no innerHeight, que en Safari cambia con la barra.
         const recorrido = el.offsetHeight - sticky.offsetHeight;
         p = clamp01(
           recorrido > 0 ? -el.getBoundingClientRect().top / recorrido : 1,
         );
-        encendidas = fichas.map((f) => p >= Number(f.dataset.umbral));
       } else {
         // Desde que el escenario asoma abajo hasta que termina de salir por arriba.
-        // Primero se leen todas las posiciones y después se escribe: sin reflows intercalados.
         const r = escenario.getBoundingClientRect();
         p = clamp01((vh - r.top) / (vh + r.height));
-        encendidas = fichas.map(
-          (f) => f.getBoundingClientRect().top < vh * 0.88,
-        );
       }
-      fichas.forEach((f, i) => {
-        f.toggleAttribute("data-on", encendidas[i]);
-      });
       const valor = p.toFixed(4);
       if (valor !== ultimo) {
         ultimo = valor;
@@ -85,7 +72,7 @@ export function EscenaOro({
     };
     const modo = () => {
       // Si cambia el modo a mitad de la escena (rotar el iPad, achicar la ventana), el alto pasa de
-      // 260svh a la versión apilada: se lo devuelve al inicio de la escena y no a otra sección.
+      // 220svh a la versión apilada: se lo devuelve al inicio de la escena y no a otra sección.
       const r = el.getBoundingClientRect();
       const adentro =
         el.hasAttribute("data-pin") !== pin.matches &&
@@ -96,7 +83,6 @@ export function EscenaOro({
       if (!motion.matches) {
         el.style.removeProperty("--p");
         ultimo = "";
-        for (const f of fichas) f.removeAttribute("data-on");
       }
       update();
       if (adentro) {

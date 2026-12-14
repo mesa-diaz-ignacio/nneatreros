@@ -108,7 +108,7 @@ Las comillas en dorado son la marca de cita; no se usan bordes laterales. En el 
 ## 7. Tarjetas, listas y bordes
 
 - **Tarjeta sobre claro:** `rounded-2xl bg-papel ring-1 ring-cafe/10`, padding `p-6 sm:p-7`. Sobre crema el papel ya la despega; no lleva sombra.
-- **Tarjeta sobre oscuro:** `rounded-2xl bg-papel/[0.06] ring-1 ring-papel/10`. Si va encima de texto o de una foto (las fichas de la escena del Oro, sobre las filas de afiche), fondo opaco `bg-cafe` con el mismo anillo, para que se lea.
+- **Tarjeta sobre oscuro:** `rounded-2xl bg-papel/[0.06] ring-1 ring-papel/10`.
 - **Listas de lectura** (equipo, prensa, FAQ, horarios por día): filas separadas con `divide-y` / `border-t` en `cafe/15`, sin cajas.
 - **Sombras:** ninguna.
 
@@ -116,7 +116,7 @@ Las comillas en dorado son la marca de cita; no se usan bordes laterales. En el 
 
 - Curva de la casa: `cubic-bezier(0.2, 0.7, 0.2, 1)` (apariciones) y `cubic-bezier(0.16, 1, 0.3, 1)` (titulares).
 - El movimiento acompaña al teatro: telón que se abre (hero), líneas que suben, la entrada que se ladea en hover. Nada que rebote ni que gire sin motivo.
-- Los únicos movimientos ligados al scroll o al cursor son: el parallax del álbum, la línea de tiempo horizontal, la escena del Martín Fierro de Oro (la estatuilla sube a la luz, dos filas de afiche corren en sentidos opuestos, un brillo la cruza y se encienden las fichas; fija en desktop apaisado, en flujo en el resto), la cinta de medios y la foto que sigue al cursor en el índice de prensa. Ninguno se mueve solo.
+- Los únicos movimientos ligados al scroll o al cursor son: el parallax del álbum, la línea de tiempo horizontal, la escena del Martín Fierro de Oro (la estatuilla, en 3D, sube a la luz y da una vuelta hasta quedar de frente, y dos filas de afiche corren en sentidos opuestos; con mouse, la estatuilla se ladea apenas con el cursor; fija en desktop apaisado, en flujo en el resto), la cinta de medios y la foto que sigue al cursor en el índice de prensa. Ninguno se mueve solo.
 - Con "reducir movimiento" todo queda quieto y la línea de tiempo vuelve a grilla.
 
 ## 9. Accesibilidad mínima
