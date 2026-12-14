@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { Clase } from "@/lib/content";
+import { DISCIPLINAS_HUB } from "@/lib/disciplinas";
 import { IMG } from "@/lib/images";
 import { whatsappLink } from "@/lib/site";
 import { type CardApilada, CardsApiladas } from "../cards-apiladas";
@@ -92,6 +94,32 @@ export function Clases({ clases }: { clases: Clase[] }) {
             </p>
           </div>
           <Horarios clases={clases} />
+          {/* Links a las páginas de cada disciplina: les dan enlace interno desde la home. */}
+          <nav aria-label="Clases por disciplina" className="mt-10" data-reveal>
+            <p className="kicker text-tinta-suave">Cada clase en detalle</p>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+              {DISCIPLINAS_HUB.map((d) => (
+                <li key={d.slug}>
+                  <Link
+                    href={`/clases/${d.slug}`}
+                    className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-caramelo first-letter:uppercase hover:underline"
+                  >
+                    {d.nombre}
+                    <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/clases"
+                  className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-tinta hover:underline"
+                >
+                  Todas las clases
+                  <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
     </section>

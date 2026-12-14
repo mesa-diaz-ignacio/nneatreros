@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { splitEventos } from "@/lib/content";
 import { getContent } from "@/lib/data";
+import { DISCIPLINAS } from "@/lib/disciplinas";
 import { ALBUM_HISTORIA, IMG } from "@/lib/images";
 import { SITE } from "@/lib/site";
 
@@ -17,6 +18,7 @@ const ACTUALIZADO = {
   "/competencias": "2026-12-13",
   "/conocenos": "2026-12-13",
   "/premios/martin-fierro-de-oro-2026": "2026-12-13",
+  "/clases": "2026-12-13",
 } as const;
 
 /** La fecha más nueva entre las dadas ("AAAA-MM-DD"), sin contar las vacías. */
@@ -64,6 +66,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
       images: [url(IMG.conocenos.salon.src)],
     },
+    {
+      url: url("/clases"),
+      lastModified: ACTUALIZADO["/clases"],
+      changeFrequency: "weekly",
+      priority: 0.9,
+      images: [url("/img/clases/clase-docente-y-grupo.jpg")],
+    },
+    ...DISCIPLINAS.map((d) => ({
+      url: url(`/clases/${d.slug}`),
+      lastModified: ACTUALIZADO["/clases"],
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+      ...(d.foto ? { images: [url(d.foto.src)] } : {}),
+    })),
     {
       url: url("/premios/martin-fierro-de-oro-2026"),
       lastModified: ACTUALIZADO["/premios/martin-fierro-de-oro-2026"],

@@ -47,7 +47,14 @@ function claseMeta(c: Clase): string {
   return unique.join(" · ");
 }
 
-export function Horarios({ clases }: { clases: Clase[] }) {
+export function Horarios({
+  clases,
+  sinDisciplina = false,
+}: {
+  clases: Clase[];
+  /** Oculta el desplegable de disciplina: para las páginas que ya muestran una sola. */
+  sinDisciplina?: boolean;
+}) {
   const [grupo, setGrupo] = useState<string>(ALL);
   const [disciplina, setDisciplina] = useState<string>(ALL);
   const [hoy, setHoy] = useState<Dia | null>(null);
@@ -186,25 +193,27 @@ export function Horarios({ clases }: { clases: Clase[] }) {
             onChange={setGrupo}
           />
         </fieldset>
-        <div className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
-          <label
-            id={`${selectId}-label`}
-            htmlFor={selectId}
-            className="kicker text-caramelo"
-          >
-            Disciplina
-          </label>
-          <Desplegable
-            id={selectId}
-            labelId={`${selectId}-label`}
-            opciones={[
-              { value: ALL, label: `Todas (${disciplinas.length})` },
-              ...disciplinas.map((d) => ({ value: d, label: d })),
-            ]}
-            value={disciplinaActiva}
-            onChange={setDisciplina}
-          />
-        </div>
+        {!sinDisciplina && (
+          <div className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
+            <label
+              id={`${selectId}-label`}
+              htmlFor={selectId}
+              className="kicker text-caramelo"
+            >
+              Disciplina
+            </label>
+            <Desplegable
+              id={selectId}
+              labelId={`${selectId}-label`}
+              opciones={[
+                { value: ALL, label: `Todas (${disciplinas.length})` },
+                ...disciplinas.map((d) => ({ value: d, label: d })),
+              ]}
+              value={disciplinaActiva}
+              onChange={setDisciplina}
+            />
+          </div>
+        )}
       </div>
 
       <p className="sr-only" aria-live="polite">
