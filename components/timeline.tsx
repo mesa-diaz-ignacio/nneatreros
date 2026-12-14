@@ -8,6 +8,7 @@ import {
   formatFecha,
   yearOf,
 } from "@/lib/content";
+import { propsDeLink } from "@/lib/site";
 import { ArrowIcon, StarIcon } from "./icons";
 import { Segmented } from "./segmented";
 import { SmartImage } from "./smart-image";
@@ -162,9 +163,7 @@ function EventoFila({ evento: e }: { evento: Evento }) {
           // Objetivo de 44px sin mover el texto: el alto extra se reparte arriba (en lugar del
           // mt-3) y abajo (-mb-3).
           <a
-            href={e.link}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...propsDeLink(e.link)}
             className="group -mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-dorado hover:underline"
           >
             {e.linkTexto || "Ver más"}

@@ -47,6 +47,14 @@ export const NAV: readonly { href: string; label: string; pagina?: string }[] =
     { href: "/conocenos", label: "Conocenos" },
   ];
 
+/** Props de un link de la planilla: los del propio sitio (p. ej. la página del Oro) van relativos y
+ *  en la misma pestaña; los externos, en una nueva. */
+export function propsDeLink(link: string) {
+  return link.startsWith(`${SITE.url}/`)
+    ? { href: link.slice(SITE.url.length) }
+    : { href: link, target: "_blank", rel: "noopener noreferrer" };
+}
+
 export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${SITE.whatsapp}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
