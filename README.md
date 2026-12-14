@@ -17,9 +17,12 @@ bun run build
 bun test && bun run build      # que pase antes de subir
 git push origin main           # el código queda en GitHub (no despliega)
 npx vercel --prod              # el deploy real, desde la raíz del repo
+bun run indexnow               # avisa a Bing y compañía que el sitio cambió
 ```
 
 Vercel arma el build en sus servidores, a partir de los archivos locales (incluidos los cambios sin commitear: conviene subir siempre desde un árbol limpio). Cuando el CLI dice «Ready», el sitio ya está actualizado. Hay que comprobarlo en producción (por ejemplo con `curl https://nneatreros.site/…`), y `npx vercel ls nneatreros` muestra el historial de deploys. Para volver atrás: `npx vercel rollback`.
+
+`bun run indexnow` manda las URLs del sitemap a IndexNow (Bing, Yandex y otros; Bing también alimenta la búsqueda de ChatGPT). La clave es el `.txt` de `public/` que lleva su nombre: no hay que borrarlo. Google no usa IndexNow: para Google, Search Console (enviar el sitemap y, en páginas nuevas, «Solicitar indexación»).
 
 ## Contenido editable: Google Sheet
 
