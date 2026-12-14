@@ -9,6 +9,18 @@ bun test         # tests de los parsers de la planilla
 bun run build
 ```
 
+## Deploy a producción: siempre a mano
+
+**Nada se despliega solo.** El proyecto de Vercel (`nneatreros`, ver `.vercel/project.json`) no está conectado al repo: hacer push a `main` no publica nada. Para subir un cambio a https://nneatreros.site:
+
+```bash
+bun test && bun run build      # que pase antes de subir
+git push origin main           # el código queda en GitHub (no despliega)
+npx vercel --prod              # el deploy real, desde la raíz del repo
+```
+
+Vercel arma el build en sus servidores, a partir de los archivos locales (incluidos los cambios sin commitear: conviene subir siempre desde un árbol limpio). Cuando el CLI dice «Ready», el sitio ya está actualizado. Hay que comprobarlo en producción (por ejemplo con `curl https://nneatreros.site/…`), y `npx vercel ls nneatreros` muestra el historial de deploys. Para volver atrás: `npx vercel rollback`.
+
 ## Contenido editable: Google Sheet
 
 Clases, eventos y equipo se cargan desde una Google Sheet. El sitio la lee como CSV público, sin credenciales:
@@ -26,7 +38,7 @@ Clases, eventos y equipo se cargan desde una Google Sheet. El sitio la lee como 
 | `SHEET_ID` | id de la planilla del estudio | Otra planilla |
 | `SHEET_GID_CLASES` / `SHEET_GID_EVENTOS` / `SHEET_GID_DOCENTES` | ver `lib/sheet.ts` | El `gid` de cada pestaña (el número después de `#gid=` en la URL) |
 | `SHEET_DISABLED=1` | | Usar solo `data/seed/` |
-| `NEXT_PUBLIC_SITE_URL` | `https://nneatreros.vercel.app` | URL canónica para SEO |
+| `NEXT_PUBLIC_SITE_URL` | `https://nneatreros.site` | URL canónica para SEO |
 
 ### Columnas
 
