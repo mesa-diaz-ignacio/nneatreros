@@ -237,7 +237,7 @@ function JsonLd({
         "@id": COMPANIA,
         name: "NNEA Danza Teatro",
         alternateName: "Compañía NNEA",
-        url: `${SITE.url}/#compania`,
+        url: `${SITE.url}/compania-nnea`,
         parentOrganization: { "@id": ESTUDIO },
         founder: fundadores,
         sameAs: [instagramUrl(SITE.instagramCompania)],

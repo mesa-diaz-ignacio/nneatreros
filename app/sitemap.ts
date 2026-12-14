@@ -19,6 +19,8 @@ const ACTUALIZADO = {
   "/conocenos": "2026-12-13",
   "/premios/martin-fierro-de-oro-2026": "2026-12-13",
   "/clases": "2026-12-13",
+  "/compania-nnea": "2026-12-13",
+  "/compania-nnea/cachivache": "2026-12-13",
 } as const;
 
 /** La fecha más nueva entre las dadas ("AAAA-MM-DD"), sin contar las vacías. */
@@ -80,6 +82,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
       ...(d.foto ? { images: [url(d.foto.src)] } : {}),
     })),
+    {
+      url: url("/compania-nnea"),
+      lastModified: masNueva(ACTUALIZADO["/compania-nnea"], ultimoEvento),
+      changeFrequency: "monthly",
+      priority: 0.8,
+      images: [
+        url("/img/historia/equipo-nnea-2026.jpg"),
+        ...Object.values(IMG.compania).map((f) => url(f.src)),
+        url("/img/eventos/ovejas-negras-2022.jpg"),
+        url("/img/eventos/vestigio-luxor-2025.jpg"),
+      ],
+    },
+    {
+      url: url("/compania-nnea/cachivache"),
+      lastModified: masNueva(
+        ACTUALIZADO["/compania-nnea/cachivache"],
+        ultimoEvento,
+      ),
+      changeFrequency: "monthly",
+      priority: 0.8,
+      images: [
+        url("/img/eventos/cachivache-el-cubo-2026.jpg"),
+        url("/img/eventos/cachivache-estreno-mexico-2026.jpg"),
+        url("/img/compania/cachivache-cuerpos-apilados.jpg"),
+        url("/img/compania/cachivache-elenco-sillon-rojo.jpg"),
+        url("/img/compania/cachivache-sillon-rojo.jpg"),
+        url("/img/compania/cachivache-luz-azul.jpg"),
+        url("/img/compania/cachivache-estructura-suspendida.jpg"),
+        url("/img/compania/cachivache-elenco-amarillo.jpg"),
+      ],
+    },
     {
       url: url("/premios/martin-fierro-de-oro-2026"),
       lastModified: ACTUALIZADO["/premios/martin-fierro-de-oro-2026"],
