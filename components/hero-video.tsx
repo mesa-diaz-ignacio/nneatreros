@@ -9,7 +9,8 @@ const PORTRAIT_MQ = "(orientation: portrait)";
 /**
  * Video de fondo mudo en loop. Elige versión vertical u horizontal según la pantalla,
  * no reproduce con "reducir movimiento", ahorro de datos o red lenta (queda el póster),
- * y se pausa cuando sale de pantalla para no gastar batería.
+ * y se pausa cuando sale de pantalla para no gastar batería. El video se monta recién con la
+ * página cargada y el navegador libre: así no le disputa la red al póster (el LCP) ni a las fuentes.
  */
 export function HeroVideo({
   posterDesktop,
@@ -23,6 +24,25 @@ export function HeroVideo({
   const [allowed, setAllowed] = useState(false);
   // El navegador rechazó el play (p. ej. iOS en modo ahorro de batería): queda solo el póster.
   const [blocked, setBlocked] = useState(false);
+  const [idle, setIdle] = useState(false);
+
+  useEffect(() => {
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      // Respaldo para los navegadores sin requestIdleCallback (Safari).
+      if ("requestIdleCallback" in window)
+        idleId = requestIdleCallback(() => setIdle(true), { timeout: 2000 });
+      else timer = setTimeout(() => setIdle(true), 200);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      if (idleId !== undefined) cancelIdleCallback(idleId);
+      clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const portrait = window.matchMedia(PORTRAIT_MQ);
@@ -50,7 +70,7 @@ export function HeroVideo({
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || !variant || !allowed || blocked) return;
+    if (!video || !variant || !allowed || blocked || !idle) return;
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting)
         video.play().catch((e: DOMException) => {
@@ -61,9 +81,9 @@ export function HeroVideo({
     });
     io.observe(video);
     return () => io.disconnect();
-  }, [variant, allowed, blocked]);
+  }, [variant, allowed, blocked, idle]);
 
-  const showVideo = variant !== null && allowed && !blocked;
+  const showVideo = variant !== null && allowed && !blocked && idle;
   // Cada póster existe también en WebP (menos de la mitad de peso); el JPG queda de respaldo.
   const webp = (src: string) => src.replace(/\.jpe?g$/, ".webp");
 
