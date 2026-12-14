@@ -625,15 +625,19 @@ details > summary::-webkit-details-marker {
   top: 0;
   overflow: clip;
 }
+/* El cañón de luz arranca por encima del escenario (detrás del rótulo) y se funde con una máscara:
+   así no hay un borde recto donde empieza la luz. */
 .oro-luz {
+  -webkit-mask: linear-gradient(#0000 8%, #000 58%);
+  mask: linear-gradient(#0000 8%, #000 58%);
   background:
     radial-gradient(
-      ellipse 26% 85% at 50% -8%,
+      ellipse 30% 75% at 50% 20%,
       color-mix(in oklab, var(--dorado) 34%, #0000),
       #0000 72%
     ),
     radial-gradient(
-      ellipse 22% 7% at 50% 99%,
+      ellipse 22% 6% at 50% 93%,
       color-mix(in oklab, var(--dorado) 22%, #0000),
       #0000 80%
     );

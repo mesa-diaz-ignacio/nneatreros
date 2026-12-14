@@ -27,7 +27,7 @@ export function Oro() {
         >
           <h2
             id="oro-title"
-            className="kicker px-4 text-center text-balance text-dorado"
+            className="kicker relative z-10 px-4 text-center text-balance text-dorado"
           >
             APTRA <span className="text-dorado/60">/</span> Martín Fierro de Oro
             de la Danza 2026
@@ -38,7 +38,7 @@ export function Oro() {
             className="relative mt-6 h-[min(78svh,40rem)] group-data-[pin]:mt-4 group-data-[pin]:h-auto group-data-[pin]:flex-1"
           >
             {/* Cañón de luz desde arriba y su reflejo en el piso */}
-            <div aria-hidden="true" className="oro-luz absolute inset-0" />
+            <div aria-hidden="true" className="oro-luz absolute inset-x-0 -top-28 bottom-0" />
 
             {/* Dos filas de afiche que corren en sentidos opuestos detrás de la estatuilla */}
             <div
