@@ -591,3 +591,14 @@ details > summary::-webkit-details-marker {
     scale: none !important;
   }
 }
+
+/* Aviso de cookies (components/aviso-cookies.tsx): sube un poco y aparece. */
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+.aviso-cookies {
+  animation: aviso-entra 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

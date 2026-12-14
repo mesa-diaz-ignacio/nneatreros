@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { GA_ID } from "@/lib/analytics";
 import { instagramUrl, NAV, SITE, whatsappLink } from "@/lib/site";
+import { BotonCookies } from "../aviso-cookies";
 import { Enlace } from "../enlace";
 import { Entrada } from "../entrada";
 import {
@@ -105,14 +107,19 @@ export function Footer() {
             © {SITE.legalName}. {SITE.address.locality}, desde{" "}
             {SITE.foundedYear}.
           </p>
-          {/* #contenido existe en todas las páginas y Lenis lo lleva con scroll suave. */}
-          <a
-            href="#contenido"
-            className="-my-2 inline-flex min-h-11 items-center gap-2 self-start text-base text-papel transition-colors hover:text-dorado sm:self-auto"
-          >
-            Volver arriba
-            <ArrowUpIcon className="size-4" />
-          </a>
+          <div className="-my-2 flex items-center gap-6 self-start sm:self-auto">
+            {GA_ID && (
+              <BotonCookies className="inline-flex min-h-11 items-center text-base text-papel/80 transition-colors hover:text-dorado" />
+            )}
+            {/* #contenido existe en todas las páginas y Lenis lo lleva con scroll suave. */}
+            <a
+              href="#contenido"
+              className="inline-flex min-h-11 items-center gap-2 text-base text-papel transition-colors hover:text-dorado"
+            >
+              Volver arriba
+              <ArrowUpIcon className="size-4" />
+            </a>
+          </div>
         </div>
       </div>
 

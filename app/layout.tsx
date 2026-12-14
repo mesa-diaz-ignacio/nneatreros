@@ -4,7 +4,10 @@ import {
   Fraunces,
   Sofia_Sans_Extra_Condensed,
 } from "next/font/google";
+import Script from "next/script";
+import { AvisoCookies, ClicsContacto } from "@/components/aviso-cookies";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { GA_ID, scriptInicial } from "@/lib/analytics";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -90,6 +93,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: "document.documentElement.classList.add('js')",
           }}
         />
+        {/* Consentimiento por defecto antes que gtag.js (lib/analytics.ts). */}
+        {GA_ID && (
+          <script
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: script estático propio
+            dangerouslySetInnerHTML={{ __html: scriptInicial(GA_ID) }}
+          />
+        )}
       </head>
       <body className="min-h-dvh">
         {/* Filtro del grano de las entradas (components/entrada.tsx). Sin display:none: así
@@ -107,6 +117,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </svg>
         <SmoothScroll />
         {children}
+        {GA_ID && (
+          <>
+            {/* lazyOnload: Google se descarga cuando la página ya terminó de cargar. */}
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="lazyOnload"
+            />
+            <AvisoCookies />
+            <ClicsContacto />
+          </>
+        )}
       </body>
     </html>
   );
