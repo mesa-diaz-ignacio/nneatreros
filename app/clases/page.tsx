@@ -6,7 +6,7 @@ import { PageShell } from "@/components/page-shell";
 import { GRUPOS } from "@/lib/content";
 import { getContent } from "@/lib/data";
 import { clasesDe, DISCIPLINAS_HUB } from "@/lib/disciplinas";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 const PATH = "/clases";
@@ -50,6 +50,7 @@ export default async function ClasesPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      NODO_ESTUDIO,
       {
         "@type": "ItemList",
         "@id": `${abs(PATH)}#disciplinas`,

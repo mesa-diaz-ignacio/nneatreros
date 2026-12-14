@@ -51,3 +51,24 @@ export function pageMeta({
     },
   };
 }
+
+/**
+ * El estudio, en mínimo, para el JSON-LD de las páginas internas: sus nodos apuntan a
+ * `/#estudio` (author, provider, organizer…) y ese nodo completo solo vive en la home. Con esto
+ * cada página se entiende sola. El `@id` es el mismo, así que Google los une.
+ */
+export const NODO_ESTUDIO = {
+  "@type": ["LocalBusiness", "EducationalOrganization"],
+  "@id": `${SITE.url}/#estudio`,
+  name: SITE.name,
+  url: `${SITE.url}/`,
+  telephone: SITE.whatsappDisplay,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: `${SITE.address.street}, ${SITE.address.floor}`,
+    addressLocality: SITE.address.locality,
+    addressRegion: "Provincia de Buenos Aires",
+    postalCode: SITE.address.postalCode,
+    addressCountry: SITE.address.country,
+  },
+};

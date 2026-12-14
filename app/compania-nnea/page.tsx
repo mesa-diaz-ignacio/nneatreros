@@ -16,7 +16,7 @@ import {
   theaterEvent,
 } from "@/lib/funciones";
 import { IMG } from "@/lib/images";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
 import { instagramUrl, SITE, whatsappLink } from "@/lib/site";
 
 const PATH = "/compania-nnea";
@@ -111,6 +111,7 @@ export default async function CompaniaPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      NODO_ESTUDIO,
       {
         "@type": "DanceGroup",
         "@id": ID_COMPANIA,

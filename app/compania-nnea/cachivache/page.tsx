@@ -15,7 +15,7 @@ import {
   ID_ESTUDIO,
   theaterEvent,
 } from "@/lib/funciones";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 const COMPANIA = "/compania-nnea";
@@ -153,6 +153,7 @@ export default async function CachivachePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      NODO_ESTUDIO,
       {
         "@type": "CreativeWork",
         "@id": OBRA,

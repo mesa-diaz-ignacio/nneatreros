@@ -4,7 +4,7 @@ import { Entrada } from "@/components/entrada";
 import { ArrowIcon } from "@/components/icons";
 import { IndicePrensa, type Nota } from "@/components/indice-prensa";
 import { PageShell } from "@/components/page-shell";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 const PATH = "/premios/martin-fierro-de-oro-2026";
@@ -125,6 +125,7 @@ export default function MartinFierroDeOroPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      NODO_ESTUDIO,
       {
         "@type": "Article",
         "@id": `${abs(PATH)}#articulo`,

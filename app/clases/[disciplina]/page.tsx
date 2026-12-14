@@ -15,7 +15,7 @@ import {
 } from "@/lib/content";
 import { getContent } from "@/lib/data";
 import { clasesDe, DISCIPLINAS, getDisciplina } from "@/lib/disciplinas";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, NODO_ESTUDIO } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
 type Props = { params: Promise<{ disciplina: string }> };
@@ -116,6 +116,7 @@ export default async function DisciplinaPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      NODO_ESTUDIO,
       {
         "@type": "Service",
         "@id": `${abs(path)}#servicio`,
